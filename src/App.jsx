@@ -9,12 +9,14 @@ import {
 } from "lucide-react";
 import { supabase } from './supabaseClient';
 import SignAgreement from './pages/SignAgreement';
+import Home from './pages/Home';
+import { useFullWidthRoot } from './useFullWidthRoot';
 import AgreementPanel from './components/AgreementPanel';
 
 // ─── Supabase ─────────────────────────────────────────────────────
 const ADMIN_EMAIL = 'shuffman@tailgateofficial.com';
 const APP_NAME = 'Tailgate Payday';
-const APP_TAGLINE = 'Tailgate Official Payout Management';
+const APP_TAGLINE = 'Sign in to see your payouts';
 // Fixed sign-up form the merchant uses to get on the card (callers can't change this).
 // The merchant's name + email are auto-filled into the Zoho link.
 const SIGNUP_FORM_BASE = 'https://sign.zoho.com/zsfl/me6QHiMds18lYnMe0ILA?i=9923';
@@ -175,7 +177,8 @@ const MultiEmpPicker = ({employees,value=[],onChange,label}) => (
 );
 
 // ─── LOGIN PAGE ───────────────────────────────────────────────────
-function LoginPage() {
+function LoginPage({ onHome }) {
+  useFullWidthRoot();
   const [mode,setMode]=useState('signin');
   const [email,setEmail]=useState('');
   const [password,setPassword]=useState('');
@@ -205,13 +208,16 @@ function LoginPage() {
   const btnLabel = mode==='reset'?'Send reset link':mode==='signin'?'Sign in':'Create account';
 
   return (
-    <div style={{minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center',padding:'20px',background:'#f1f5f9'}}>
+    <div style={{minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center',padding:'20px',background:'#f6f7fa',fontFamily:'Inter, system-ui, sans-serif'}}>
       <div style={{width:'100%',maxWidth:'400px'}}>
         <div style={{textAlign:'center',marginBottom:'28px'}}>
-          <div style={{display:'inline-flex',alignItems:'center',gap:'8px',marginBottom:'6px'}}><span style={{fontSize:'20px',fontWeight:'600',color:'#0f172a'}}>Tailgate Payday</span></div>
-          <div style={{fontSize:'14px',color:'#64748b'}}>{APP_TAGLINE}</div>
+          <a href="/" onClick={e=>{ if(onHome){ e.preventDefault(); onHome(); } }} aria-label="Tailgate Official home" style={{display:'inline-block',marginBottom:'14px'}}>
+            <img src="/brand/tailgate-logo-navy.png" alt="Tailgate" style={{height:'56px',width:'auto'}}/>
+          </a>
+          <div style={{fontSize:'22px',fontWeight:'800',color:'#101f6b',letterSpacing:'-0.02em'}}>{mode==='signup'?'Create your account':'Welcome back'}</div>
+          <div style={{fontSize:'14px',color:'#6b7280',marginTop:'4px'}}>{APP_TAGLINE}</div>
         </div>
-        <div style={{...CARD,padding:'28px',background:'#ffffff'}}>
+        <div style={{...CARD,padding:'28px',background:'#ffffff',border:'1px solid #e3e7ef',borderRadius:'16px',textAlign:'left'}}>
           {mode==='reset'?(
             <div style={{marginBottom:'18px'}}>
               <div style={{fontSize:'16px',fontWeight:'600',color:'#0f172a'}}>Reset your password</div>
@@ -220,7 +226,7 @@ function LoginPage() {
           ):(
             <div style={{display:'flex',gap:'4px',marginBottom:'20px',background:'#f8fafc',borderRadius:'var(--border-radius-md)',padding:'3px'}}>
               {['signin','signup'].map(m=>(
-                <button key={m} onClick={()=>swap(m)} style={{flex:1,padding:'8px',border:'none',borderRadius:'var(--border-radius-md)',cursor:'pointer',fontSize:'13px',fontWeight:'500',fontFamily:'var(--font-sans)',background:mode===m?'#ffffff':'transparent',color:mode===m?'#0f172a':'#64748b',boxShadow:mode===m?'0 1px 3px rgba(0,0,0,0.1)':'none'}}>
+                <button key={m} onClick={()=>swap(m)} style={{flex:1,padding:'8px',border:'none',borderRadius:'var(--border-radius-md)',cursor:'pointer',fontSize:'13px',fontFamily:'var(--font-sans)',background:mode===m?'#ffffff':'transparent',color:mode===m?'#101f6b':'#6b7280',fontWeight:mode===m?'600':'500',boxShadow:mode===m?'0 1px 3px rgba(16,31,107,0.12)':'none',minHeight:'36px'}}>
                   {m==='signin'?'Sign in':'Create account'}
                 </button>
               ))}
@@ -228,15 +234,16 @@ function LoginPage() {
           )}
           <Field label="Email"><input style={INP} type="email" placeholder="you@example.com" value={email} onChange={e=>setEmail(e.target.value)} onKeyDown={e=>e.key==='Enter'&&submit()} autoFocus/></Field>
           {mode!=='reset'&&<Field label="Password"><input style={INP} type="password" placeholder="••••••••" value={password} onChange={e=>setPassword(e.target.value)} onKeyDown={e=>e.key==='Enter'&&submit()}/></Field>}
-          {mode==='signin'&&<div style={{textAlign:'right',marginTop:'-6px',marginBottom:'12px'}}><button onClick={()=>swap('reset')} style={{background:'none',border:'none',padding:0,cursor:'pointer',fontSize:'12px',color:'#185FA5',fontFamily:'var(--font-sans)'}}>Forgot your password?</button></div>}
+          {mode==='signin'&&<div style={{textAlign:'right',marginTop:'-6px',marginBottom:'12px'}}><button onClick={()=>swap('reset')} style={{background:'none',border:'none',padding:0,cursor:'pointer',fontSize:'12px',color:'#1b75eb',fontFamily:'var(--font-sans)'}}>Forgot your password?</button></div>}
           {error&&<div style={{background:'#FCEBEB',border:'0.5px solid #F09595',borderRadius:'var(--border-radius-md)',padding:'10px 14px',fontSize:'13px',color:'#A32D2D',marginBottom:'14px'}}>{error}</div>}
           {success&&<div style={{background:'#E1F5EE',border:'0.5px solid #5DCAA5',borderRadius:'var(--border-radius-md)',padding:'10px 14px',fontSize:'13px',color:'#0F6E56',marginBottom:'14px'}}>{success}</div>}
-          <button style={{...BTN(true),width:'100%',justifyContent:'center',padding:'10px',fontSize:'14px',opacity:loading?0.7:1}} onClick={submit} disabled={loading}>
+          <button style={{...BTN(true),width:'100%',justifyContent:'center',padding:'12px',fontSize:'15px',fontWeight:'600',background:'#101f6b',color:'#ffffff',borderRadius:'10px',minHeight:'44px',opacity:loading?0.7:1}} onClick={submit} disabled={loading}>
             {loading?'Please wait…':btnLabel}
           </button>
           {mode==='reset'&&<div style={{textAlign:'center',marginTop:'12px'}}><button onClick={()=>swap('signin')} style={{background:'none',border:'none',padding:0,cursor:'pointer',fontSize:'12px',color:'#64748b',fontFamily:'var(--font-sans)'}}>← Back to sign in</button></div>}
-          {mode==='signup'&&<div style={{fontSize:'12px',color:'#64748b',textAlign:'center',marginTop:'12px'}}>Your admin needs to add your email to the employee roster before you can see your payouts.</div>}
+          {mode==='signup'&&<div style={{fontSize:'12px',color:'#64748b',textAlign:'center',marginTop:'12px'}}>Tailgate approves every new account. You'll see your payouts once you're added to the team.</div>}
         </div>
+        {onHome&&<div style={{textAlign:'center',marginTop:'16px'}}><button onClick={onHome} style={{background:'none',border:'none',padding:'8px',cursor:'pointer',fontSize:'13px',color:'#1b75eb',fontFamily:'inherit',fontWeight:'500'}}>← Back to tailgateofficial.com</button></div>}
       </div>
     </div>
   );
@@ -3654,6 +3661,10 @@ export default function TailgatePayday() {
   const [calls,setCalls]=useState([]);
   const [signups,setSignups]=useState([]);
   const [recovery,setRecovery]=useState(false);
+  // Public routes: "/" is the homepage, "/login" is sign in / create account.
+  const [path,setPath]=useState(()=>window.location.pathname);
+  useEffect(()=>{ const onPop=()=>setPath(window.location.pathname); window.addEventListener('popstate',onPop); return ()=>window.removeEventListener('popstate',onPop); },[]);
+  const go=to=>{ if(window.location.pathname!==to) window.history.pushState({},'',to); setPath(to); window.scrollTo(0,0); };
 
   // Auth
   useEffect(()=>{
@@ -3748,10 +3759,12 @@ export default function TailgatePayday() {
   const addOrg=o=>{ setO([...orgs,{...o,id:genId(),createdAt:new Date().toISOString()}]); setModal(null); };
   const deleteOrg=id=>setO(orgs.filter(o=>o.id!==id));
   // A signed-in user with no roster match — log it once so the admin can add them
+  // Someone off the roster can't read or write app_data, so they ask through a
+  // locked-down database function that only adds their own email to the list.
   const requestAccess=email=>{
     const em=(email||'').toLowerCase();
-    if(!em || signups.some(s=>s.email.toLowerCase()===em) || employees.some(e=>e.email?.toLowerCase()===em)) return;
-    setSU([...signups,{email,requestedAt:new Date().toISOString()}]);
+    if(!em || employees.some(e=>e.email?.toLowerCase()===em)) return;
+    supabase.rpc('request_access').then(()=>{},()=>{});
   };
   const dismissSignup=email=>setSU(signups.filter(s=>s.email.toLowerCase()!==(email||'').toLowerCase()));
 
@@ -3866,7 +3879,7 @@ export default function TailgatePayday() {
 
   if(authLoading) return <div style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100vh',color:'#64748b',fontSize:'14px'}}>Loading…</div>;
   if(recovery) return <ResetPasswordPage onDone={()=>setRecovery(false)} onCancel={()=>{setRecovery(false);signOut();}}/>;
-  if(!session) return <LoginPage/>;
+  if(!session) return path==='/login' ? <LoginPage onHome={()=>go('/')}/> : <Home onGetStarted={()=>go('/login')}/>;
   if(loading) return <div style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100vh',color:'#64748b',fontSize:'14px'}}>Loading…</div>;
   if(!isAdmin) return <EmployeePortal employees={employees} deals={deals} assignments={assignments} calls={calls} orgs={orgs} groups={groups} timeclock={timeclock} userEmail={userEmail} onSignOut={signOut} onUpdateCall={updateCall} onAddRecordingTake={addRecordingTake} onRequestAccess={requestAccess} onSetMyPhone={setEmployeePhone} onClockToggle={clockToggle} onAddLead={addCallerLead}
     events={events} onLogCallOpen={onLogCallOpen} onCallPlaced={onCallPlaced} onCallLogged={onCallLogged}/>;
