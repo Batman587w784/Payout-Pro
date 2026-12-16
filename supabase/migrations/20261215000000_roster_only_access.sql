@@ -18,15 +18,16 @@ security definer
 set search_path = public
 as $$
   select public.is_tailgate_rep()
-      or exists (
-        select 1
-        from public.app_data d,
-             jsonb_array_elements(
-               case when jsonb_typeof(d.value::jsonb) = 'array' then d.value::jsonb else '[]'::jsonb end
-             ) e
-        where d.key = 'po_emp'
-          and lower(e->>'email') = lower(coalesce(auth.jwt() ->> 'email', ''))
-          and coalesce(auth.jwt() ->> 'email', '') <> ''
+      or (
+        coalesce(auth.jwt() ->> 'email', '') <> ''
+        and exists (
+          select 1
+          from jsonb_array_elements(
+                 coalesce((select case when jsonb_typeof(value::jsonb) = 'array' then value::jsonb end
+                           from public.app_data where key = 'po_emp'), '[]'::jsonb)
+               ) e
+          where lower(e->>'email') = lower(auth.jwt() ->> 'email')
+        )
       );
 $$;
 
