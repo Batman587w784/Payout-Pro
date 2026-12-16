@@ -9,12 +9,13 @@ import {
 } from "lucide-react";
 import { supabase } from './supabaseClient';
 import SignAgreement from './pages/SignAgreement';
+import Home from './pages/Home';
+import Login from './pages/Login';
 import AgreementPanel from './components/AgreementPanel';
 
 // ─── Supabase ─────────────────────────────────────────────────────
 const ADMIN_EMAIL = 'shuffman@tailgateofficial.com';
 const APP_NAME = 'Tailgate Payday';
-const APP_TAGLINE = 'Tailgate Official Payout Management';
 // Fixed sign-up form the merchant uses to get on the card (callers can't change this).
 // The merchant's name + email are auto-filled into the Zoho link.
 const SIGNUP_FORM_BASE = 'https://sign.zoho.com/zsfl/me6QHiMds18lYnMe0ILA?i=9923';
@@ -173,74 +174,6 @@ const MultiEmpPicker = ({employees,value=[],onChange,label}) => (
     )}
   </Field>
 );
-
-// ─── LOGIN PAGE ───────────────────────────────────────────────────
-function LoginPage() {
-  const [mode,setMode]=useState('signin');
-  const [email,setEmail]=useState('');
-  const [password,setPassword]=useState('');
-  const [loading,setLoading]=useState(false);
-  const [error,setError]=useState('');
-  const [success,setSuccess]=useState('');
-
-  const submit = async () => {
-    setError(''); setSuccess(''); setLoading(true);
-    if (mode==='reset') {
-      const {error} = await supabase.auth.resetPasswordForEmail(email, {redirectTo: window.location.origin});
-      if (error) setError(error.message);
-      else setSuccess('If that email has an account, a password reset link is on its way — check your inbox (and spam).');
-    } else if (mode==='signin') {
-      const {error} = await supabase.auth.signInWithPassword({email,password});
-      if (error) setError(error.message);
-    } else {
-      // Send the confirmation link back to wherever the user actually signed up (prod or dev),
-      // not the project's default Site URL. The origin must be in Supabase's allowed Redirect URLs.
-      const {error} = await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});
-      if (error) setError(error.message);
-      else setSuccess('Account created! If the app doesn’t open yet, your admin still needs to add you — they’ll see your request and set you up.');
-    }
-    setLoading(false);
-  };
-  const swap = m => { setMode(m); setError(''); setSuccess(''); };
-  const btnLabel = mode==='reset'?'Send reset link':mode==='signin'?'Sign in':'Create account';
-
-  return (
-    <div style={{minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center',padding:'20px',background:'#f1f5f9'}}>
-      <div style={{width:'100%',maxWidth:'400px'}}>
-        <div style={{textAlign:'center',marginBottom:'28px'}}>
-          <div style={{display:'inline-flex',alignItems:'center',gap:'8px',marginBottom:'6px'}}><span style={{fontSize:'20px',fontWeight:'600',color:'#0f172a'}}>Tailgate Payday</span></div>
-          <div style={{fontSize:'14px',color:'#64748b'}}>{APP_TAGLINE}</div>
-        </div>
-        <div style={{...CARD,padding:'28px',background:'#ffffff'}}>
-          {mode==='reset'?(
-            <div style={{marginBottom:'18px'}}>
-              <div style={{fontSize:'16px',fontWeight:'600',color:'#0f172a'}}>Reset your password</div>
-              <div style={{fontSize:'13px',color:'#64748b',marginTop:'4px'}}>Enter your email and we’ll send you a link to set a new password.</div>
-            </div>
-          ):(
-            <div style={{display:'flex',gap:'4px',marginBottom:'20px',background:'#f8fafc',borderRadius:'var(--border-radius-md)',padding:'3px'}}>
-              {['signin','signup'].map(m=>(
-                <button key={m} onClick={()=>swap(m)} style={{flex:1,padding:'8px',border:'none',borderRadius:'var(--border-radius-md)',cursor:'pointer',fontSize:'13px',fontWeight:'500',fontFamily:'var(--font-sans)',background:mode===m?'#ffffff':'transparent',color:mode===m?'#0f172a':'#64748b',boxShadow:mode===m?'0 1px 3px rgba(0,0,0,0.1)':'none'}}>
-                  {m==='signin'?'Sign in':'Create account'}
-                </button>
-              ))}
-            </div>
-          )}
-          <Field label="Email"><input style={INP} type="email" placeholder="you@example.com" value={email} onChange={e=>setEmail(e.target.value)} onKeyDown={e=>e.key==='Enter'&&submit()} autoFocus/></Field>
-          {mode!=='reset'&&<Field label="Password"><input style={INP} type="password" placeholder="••••••••" value={password} onChange={e=>setPassword(e.target.value)} onKeyDown={e=>e.key==='Enter'&&submit()}/></Field>}
-          {mode==='signin'&&<div style={{textAlign:'right',marginTop:'-6px',marginBottom:'12px'}}><button onClick={()=>swap('reset')} style={{background:'none',border:'none',padding:0,cursor:'pointer',fontSize:'12px',color:'#185FA5',fontFamily:'var(--font-sans)'}}>Forgot your password?</button></div>}
-          {error&&<div style={{background:'#FCEBEB',border:'0.5px solid #F09595',borderRadius:'var(--border-radius-md)',padding:'10px 14px',fontSize:'13px',color:'#A32D2D',marginBottom:'14px'}}>{error}</div>}
-          {success&&<div style={{background:'#E1F5EE',border:'0.5px solid #5DCAA5',borderRadius:'var(--border-radius-md)',padding:'10px 14px',fontSize:'13px',color:'#0F6E56',marginBottom:'14px'}}>{success}</div>}
-          <button style={{...BTN(true),width:'100%',justifyContent:'center',padding:'10px',fontSize:'14px',opacity:loading?0.7:1}} onClick={submit} disabled={loading}>
-            {loading?'Please wait…':btnLabel}
-          </button>
-          {mode==='reset'&&<div style={{textAlign:'center',marginTop:'12px'}}><button onClick={()=>swap('signin')} style={{background:'none',border:'none',padding:0,cursor:'pointer',fontSize:'12px',color:'#64748b',fontFamily:'var(--font-sans)'}}>← Back to sign in</button></div>}
-          {mode==='signup'&&<div style={{fontSize:'12px',color:'#64748b',textAlign:'center',marginTop:'12px'}}>Your admin needs to add your email to the employee roster before you can see your payouts.</div>}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 // ─── SET-NEW-PASSWORD (after a reset link) ────────────────────────
 function ResetPasswordPage({ onDone, onCancel }) {
@@ -3654,6 +3587,10 @@ export default function TailgatePayday() {
   const [calls,setCalls]=useState([]);
   const [signups,setSignups]=useState([]);
   const [recovery,setRecovery]=useState(false);
+  // Public routes: "/" is the homepage, "/login" is sign in / create account.
+  const [path,setPath]=useState(()=>window.location.pathname);
+  useEffect(()=>{ const onPop=()=>setPath(window.location.pathname); window.addEventListener('popstate',onPop); return ()=>window.removeEventListener('popstate',onPop); },[]);
+  const go=to=>{ if(window.location.pathname!==to) window.history.pushState({},'',to); setPath(to); window.scrollTo(0,0); };
 
   // Auth
   useEffect(()=>{
@@ -3748,10 +3685,12 @@ export default function TailgatePayday() {
   const addOrg=o=>{ setO([...orgs,{...o,id:genId(),createdAt:new Date().toISOString()}]); setModal(null); };
   const deleteOrg=id=>setO(orgs.filter(o=>o.id!==id));
   // A signed-in user with no roster match — log it once so the admin can add them
+  // Someone off the roster can't read or write app_data, so they ask through a
+  // locked-down database function that only adds their own email to the list.
   const requestAccess=email=>{
     const em=(email||'').toLowerCase();
-    if(!em || signups.some(s=>s.email.toLowerCase()===em) || employees.some(e=>e.email?.toLowerCase()===em)) return;
-    setSU([...signups,{email,requestedAt:new Date().toISOString()}]);
+    if(!em || employees.some(e=>e.email?.toLowerCase()===em)) return;
+    supabase.rpc('request_access').then(()=>{},()=>{});
   };
   const dismissSignup=email=>setSU(signups.filter(s=>s.email.toLowerCase()!==(email||'').toLowerCase()));
 
@@ -3866,7 +3805,7 @@ export default function TailgatePayday() {
 
   if(authLoading) return <div style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100vh',color:'#64748b',fontSize:'14px'}}>Loading…</div>;
   if(recovery) return <ResetPasswordPage onDone={()=>setRecovery(false)} onCancel={()=>{setRecovery(false);signOut();}}/>;
-  if(!session) return <LoginPage/>;
+  if(!session) return path==='/login' ? <Login onHome={()=>go('/')}/> : <Home onGetStarted={()=>go('/login')}/>;
   if(loading) return <div style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100vh',color:'#64748b',fontSize:'14px'}}>Loading…</div>;
   if(!isAdmin) return <EmployeePortal employees={employees} deals={deals} assignments={assignments} calls={calls} orgs={orgs} groups={groups} timeclock={timeclock} userEmail={userEmail} onSignOut={signOut} onUpdateCall={updateCall} onAddRecordingTake={addRecordingTake} onRequestAccess={requestAccess} onSetMyPhone={setEmployeePhone} onClockToggle={clockToggle} onAddLead={addCallerLead}
     events={events} onLogCallOpen={onLogCallOpen} onCallPlaced={onCallPlaced} onCallLogged={onCallLogged}/>;
