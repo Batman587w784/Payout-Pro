@@ -35,7 +35,8 @@ const PUBLIC_CSS = `
 @media (hover:none){.tg-arr{opacity:1}}
 .tgo button:focus-visible,.tgo a:focus-visible,.tgo input:focus-visible,.tgo select:focus-visible,.tgo textarea:focus-visible{outline:3px solid #1b75eb;outline-offset:2px}
 @media (prefers-reduced-motion: reduce){.tg-track,.tg-in{animation:none}}
-@media (max-width:860px){.tg-head{grid-template-columns:1fr !important;justify-items:center}.tg-head>div{justify-content:center !important}.tg-arrow{display:none !important}}
+.tg-story{grid-template-columns:minmax(0,560px) minmax(0,1fr)}
+@media (max-width:860px){.tg-story{grid-template-columns:1fr}.tg-tag{top:auto !important;bottom:20px}.tg-head{grid-template-columns:1fr !important;justify-items:center}.tg-head>div{justify-content:center !important}.tg-arrow{display:none !important}}
 `;
 
 export function usePublicStyles(title) {
