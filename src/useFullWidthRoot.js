@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState, useRef } from 'react';
 
 // The app's global CSS boxes #root to 1126px with side borders and centered text.
 // Public pages (homepage, sign in) undo that while they're on screen.
@@ -9,4 +9,59 @@ export function useFullWidthRoot() {
     if (root) root.setAttribute('style', 'width:100%;max-width:100%;border:none;text-align:left;display:block;');
     return () => { if (root) { if (prev === null) root.removeAttribute('style'); else root.setAttribute('style', prev); } };
   }, []);
+}
+
+// Fonts and hover/animation rules from the Tailgate Official design canvas.
+const PUBLIC_CSS = `
+.tgo{font-family:Inter,system-ui,sans-serif;color:#1a1d24;-webkit-font-smoothing:antialiased}
+.tgo a{color:#1560c9}.tgo a:hover{color:#101f6b}
+.tgo h1,.tgo h2,.tgo h3{font-weight:800}
+.tg-d{font-family:Montserrat,Inter,system-ui,sans-serif;font-weight:800;text-transform:uppercase}
+.tg-navy{transition:background .15s ease}.tg-navy:hover{background:#0b1650 !important;color:#fff !important}
+.tg-white:hover{background:#e2effb !important;color:#101f6b !important}
+.tg-ghost:hover,.tg-icon:hover{background:#f6f7fa !important}
+.tg-nav a{color:#101f6b;text-decoration:none}.tg-nav a:hover{color:#1560c9}
+.tg-foot a{color:#c9d3f2;text-decoration:none}.tg-foot a:hover{color:#ffffff}
+.tg-foot summary{list-style:none;cursor:pointer}.tg-foot summary::-webkit-details-marker{display:none}
+.tg-row{scrollbar-width:none}.tg-row::-webkit-scrollbar{display:none}
+.tg-card:hover .tg-tile{transform:translateY(-4px)}
+.tg-tile{transition:transform .25s ease}
+@keyframes tg-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes tg-fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tg-track{animation:tg-marquee 36s linear infinite}
+.tg-in{animation:tg-fade .45s ease both}
+.tg-arr{opacity:0;transition:opacity .2s ease}
+.tg-car:hover .tg-arr,.tg-arr:focus-visible{opacity:1}
+@media (hover:none){.tg-arr{opacity:1}}
+.tgo button:focus-visible,.tgo a:focus-visible,.tgo input:focus-visible,.tgo select:focus-visible,.tgo textarea:focus-visible{outline:3px solid #1b75eb;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.tg-track,.tg-in{animation:none}}
+@media (max-width:860px){.tg-head{grid-template-columns:1fr !important;justify-items:center}.tg-head>div{justify-content:center !important}.tg-arrow{display:none !important}}
+`;
+
+export function usePublicStyles(title) {
+  useEffect(() => {
+    if (title) document.title = title;
+    const font = document.createElement('link');
+    font.rel = 'stylesheet';
+    font.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800;900&display=swap';
+    const css = document.createElement('style');
+    css.textContent = PUBLIC_CSS;
+    document.head.appendChild(font);
+    document.head.appendChild(css);
+    return () => { font.remove(); css.remove(); };
+  }, [title]);
+}
+
+// A slide index that advances on its own. Picking a slide by hand restarts the timer.
+export function useRotator(count, ms) {
+  const [i, setI] = useState(0);
+  const timer = useRef(null);
+  const start = () => {
+    clearInterval(timer.current);
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    timer.current = setInterval(() => setI(p => (p + 1) % count), ms);
+  };
+  useEffect(() => { start(); return () => clearInterval(timer.current); }, [count, ms]); // eslint-disable-line react-hooks/exhaustive-deps
+  const go = n => { setI(((n % count) + count) % count); start(); };
+  return [i, go];
 }

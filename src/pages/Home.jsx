@@ -1,287 +1,349 @@
-import { useEffect } from 'react';
-import { useFullWidthRoot } from '../useFullWidthRoot';
+import { useState } from 'react';
+import { supabase } from '../supabaseClient';
+import { useFullWidthRoot, usePublicStyles, useRotator } from '../useFullWidthRoot';
 
-// Public homepage for tailgateofficial.com. Every "Get Started" button opens the
-// sign in / create account page through onGetStarted.
+// tailgateofficial.com homepage, built from the "Homepage v2: brand home" design.
+// Get Started and the account icon open the team login (onGetStarted).
 
 const NAVY = '#101f6b';
-const NAVY_2 = '#1d2f85';
 const BLUE = '#1b75eb';
 const BLUE_DEEP = '#114e9e';
 const BLUE_SOFT = '#e2effb';
-const PAGE = '#f6f7fa';
-const INK = '#1a1d24';
 const BODY = '#3d424e';
-const MUTED = '#6b7280';
-const LINE = '#e3e7ef';
-const ON_NAVY = '#c9d3f2';
-const SHADOW = 'rgba(16,31,107,0.05) 0 2px 6px, rgba(16,31,107,0.09) 0 6px 16px';
+const ON_NAVY = '#dfe6fb';
+const SKY = '#9fc2f5';
+const BUY_URL = 'https://www.tailgatecards.com';
+const FUNDRAISE_URL = 'https://www.jointailgate.com';
 
-const wrap = { maxWidth: 1200, margin: '0 auto', padding: '0 24px' };
-const h2 = { margin: 0, fontWeight: 800, letterSpacing: '-0.03em', color: NAVY, lineHeight: 1.05 };
-const eyebrow = { alignSelf: 'flex-start', background: BLUE_SOFT, color: BLUE_DEEP, fontWeight: 700, fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase', padding: '8px 14px', borderRadius: 999 };
+// Hero banners. Drop finished art into public/brand/ and set `image`
+// (1440 x 600 works best); the colour shows until then.
+const BANNERS = [
+  { bg: NAVY, image: null, eyebrow: 'Tailgate Official', eyebrowColor: SKY, title: 'The official home of Tailgate', text: 'Fundraising passes, the creator program and the team portal, all in one place.', light: true, cta: 'Get Started', action: 'login', ctaStyle: 'white', h: 'h1' },
+  { bg: BLUE_SOFT, image: null, eyebrow: 'Creator program', eyebrowColor: BLUE_DEEP, title: 'Become a Tailgate Creator', text: 'A paid content partnership plus commission, with your own payout dashboard.', light: false, cta: 'Apply Now', action: '#apply', ctaStyle: 'navy' },
+  { bg: BLUE, image: null, eyebrow: 'Now available', eyebrowColor: '#ffffff', title: 'Season of Giving', text: 'Nationwide discounts are now available with the Tailgate Pass.', light: true, cta: 'Shop the Store', action: '#store', ctaStyle: 'white', shadow: true },
+];
 
-function Check() {
+const ANNOUNCEMENTS = [
+  'Now accepting Tailgate Creators for 2027',
+  'Tailgate Pass: every discount nationwide for $50',
+  'Every pass sends money straight to the program',
+];
+
+const STORE = [
+  { title: 'Become a Creator', text: 'Paid content partnership plus commission.', cta: 'Apply Now', href: '#apply', bg: NAVY, logo: 'white' },
+  { title: 'Start a Fundraiser', text: 'Sign up your team, league, chapter or school.', cta: 'Get Started', href: FUNDRAISE_URL, bg: BLUE_SOFT, logo: 'navy' },
+  { title: 'Local Pass', price: '$25 a year.', text: 'Every partner business within 30 miles.', cta: 'Buy a Pass', href: BUY_URL, bg: '#f4f6f9', logo: 'navy' },
+  { title: 'Tailgate Pass', price: '$50 a year.', text: 'Nationwide discounts, everywhere.', cta: 'Buy a Pass', href: BUY_URL, bg: BLUE, logo: 'white' },
+  { title: 'Gift a Pass', text: 'Send a pass and support a team in their name.', cta: 'Send a Gift', href: BUY_URL, bg: BLUE_SOFT, logo: 'navy' },
+  { title: 'Team Portal', text: 'Earnings, deals and payment history for the team.', cta: 'Log In', href: 'login', bg: '#f4f6f9', logo: 'navy' },
+];
+
+const pill = (kind) => ({
+  alignSelf: 'flex-start', fontSize: 15, fontWeight: 800, letterSpacing: '0.06em', padding: '18px 36px', borderRadius: 999, textDecoration: 'none', border: 'none', cursor: 'pointer',
+  background: kind === 'white' ? '#ffffff' : NAVY, color: kind === 'white' ? NAVY : '#ffffff',
+});
+
+function Chevron({ dir = 'right', size = 16, color = NAVY, width = 2.4 }) {
   return (
-    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={BLUE} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round">
+      <path d={dir === 'left' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} />
+    </svg>
   );
 }
 
-function GetStarted({ onClick, size = 'md', light = false, label = 'Get Started' }) {
-  const pad = size === 'lg' ? '16px 28px' : '12px 20px';
-  return (
-    <button type="button" className={light ? 'tg-btn-light' : 'tg-btn'} onClick={onClick}
-      style={{ fontFamily: 'inherit', fontWeight: 600, fontSize: size === 'lg' ? 16 : 15, padding: pad, background: light ? '#ffffff' : NAVY, color: light ? NAVY : '#ffffff', border: 'none', borderRadius: 10, cursor: 'pointer', minHeight: 44 }}>
-      {label}
-    </button>
-  );
+function Check({ color = SKY }) {
+  return <svg aria-hidden="true" style={{ flex: 'none', marginTop: 2 }} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>;
+}
+
+function Truck({ color, style }) {
+  return <img src={color === 'white' ? '/brand/tailgate-logo-white.png' : '/brand/tailgate-logo-navy.png'} alt="" style={{ width: '46%', height: 'auto', opacity: color === 'white' ? 0.95 : 0.55, ...style }} />;
+}
+
+// Saves a creator application or newsletter signup. The table only accepts inserts;
+// nobody can read it from the website.
+async function saveLead(row) {
+  const { error } = await supabase.from('website_leads').insert(row);
+  return error;
 }
 
 export default function Home({ onGetStarted }) {
   useFullWidthRoot();
-  useEffect(() => {
-    document.title = 'Tailgate Official';
-    const font = document.createElement('link');
-    font.rel = 'stylesheet';
-    font.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap';
-    document.head.appendChild(font);
-    const css = document.createElement('style');
-    css.textContent = `
-      .tg-home a{color:${BLUE}} .tg-home a:hover{color:#1560c9}
-      .tg-nav a{color:${INK};text-decoration:none} .tg-nav a:hover{color:${BLUE}}
-      .tg-foot a{color:${ON_NAVY};text-decoration:none} .tg-foot a:hover{color:#fff}
-      .tg-btn:hover{background:#0b1650 !important} .tg-btn-light:hover{background:${BLUE_SOFT} !important}
-      .tg-btn:focus-visible,.tg-btn-light:focus-visible{outline:3px solid ${BLUE};outline-offset:2px}
-      @media (max-width:720px){ .tg-navlinks{display:none !important} .tg-hero-visual{min-height:480px !important} }
-    `;
-    document.head.appendChild(css);
-    return () => { font.remove(); css.remove(); };
-  }, []);
+  usePublicStyles('Tailgate Official');
+  const [a, goA] = useRotator(ANNOUNCEMENTS.length, 4500);
+  const [s, goS] = useRotator(BANNERS.length, 7000);
+  const [app, setApp] = useState({ name: '', email: '', handles: '', audience: 'Youth sports parents', why: '' });
+  const [appState, setAppState] = useState({ busy: false, done: false, error: '' });
+  const [news, setNews] = useState('');
+  const [newsState, setNewsState] = useState({ busy: false, done: false, error: '' });
+
+  const act = (target) => (e) => {
+    if (target === 'login') { e.preventDefault(); onGetStarted(); }
+  };
+  const href = (target) => (target === 'login' ? '/login' : target);
+  const ext = (target) => (/^https?:/.test(target) ? { target: '_blank', rel: 'noopener noreferrer' } : {});
+
+  const scrollRow = (dx) => { const el = document.getElementById('tg-row'); if (el) el.scrollBy({ left: dx, behavior: 'smooth' }); };
+
+  const submitApp = async (e) => {
+    e.preventDefault();
+    if (!app.name.trim() || !/^\S+@\S+\.\S+$/.test(app.email.trim())) { setAppState({ busy: false, done: false, error: 'Add your name and a valid email.' }); return; }
+    setAppState({ busy: true, done: false, error: '' });
+    const err = await saveLead({ kind: 'creator', name: app.name.trim().slice(0, 120), email: app.email.trim().slice(0, 200), handles: app.handles.trim().slice(0, 300), audience: app.audience, message: app.why.trim().slice(0, 2000) });
+    setAppState(err ? { busy: false, done: false, error: 'That didn’t go through. Try again, or email shuffman@tailgateofficial.com.' } : { busy: false, done: true, error: '' });
+  };
+  const submitNews = async (e) => {
+    e.preventDefault();
+    if (!/^\S+@\S+\.\S+$/.test(news.trim())) { setNewsState({ busy: false, done: false, error: 'Enter a valid email.' }); return; }
+    setNewsState({ busy: true, done: false, error: '' });
+    const err = await saveLead({ kind: 'newsletter', email: news.trim().slice(0, 200) });
+    setNewsState(err ? { busy: false, done: false, error: 'That didn’t go through. Try again.' } : { busy: false, done: true, error: '' });
+  };
+
+  const input = { fontFamily: 'inherit', fontSize: 15, padding: '13px 14px', border: '1px solid #c3cbdb', borderRadius: 10, background: '#ffffff', color: '#1a1d24' };
+  const label = { fontSize: 14, fontWeight: 600 };
+  const B = BANNERS[s];
 
   return (
-    <div className="tg-home" style={{ fontFamily: 'Inter, system-ui, sans-serif', color: INK, background: '#ffffff', width: '100%' }}>
+    <div className="tgo" style={{ background: '#ffffff', width: '100%' }}>
 
-      <div style={{ background: NAVY, color: '#ffffff', fontSize: 14, fontWeight: 500, padding: '10px 16px', textAlign: 'center' }}>
-        Season of Giving: the Tailgate Pass now has discounts nationwide
+      {/* 1. Rotating announcement bar */}
+      <div style={{ background: NAVY, color: '#ffffff' }}>
+        <div style={{ maxWidth: 760, margin: '0 auto', padding: '0 16px', minHeight: 40, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <button type="button" aria-label="Previous announcement" onClick={() => goA(a - 1)} style={{ flex: 'none', width: 44, height: 40, background: 'none', border: 'none', color: '#ffffff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Chevron dir="left" size={14} color="currentColor" width={2.6} /></button>
+          <div className="tg-d" aria-live="polite" style={{ flex: '1 1 auto', textAlign: 'center', fontSize: 12, fontWeight: 700, letterSpacing: '0.1em', padding: '8px 0' }}>
+            <span key={a} className="tg-in" style={{ display: 'inline-block' }}>{ANNOUNCEMENTS[a]}</span>
+          </div>
+          <button type="button" aria-label="Next announcement" onClick={() => goA(a + 1)} style={{ flex: 'none', width: 44, height: 40, background: 'none', border: 'none', color: '#ffffff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Chevron size={14} color="currentColor" width={2.6} /></button>
+        </div>
       </div>
 
-      <header style={{ borderBottom: `1px solid ${LINE}`, background: '#ffffff' }}>
-        <nav className="tg-nav" aria-label="Main" style={{ ...wrap, paddingTop: 14, paddingBottom: 14, display: 'flex', alignItems: 'center', gap: 32 }}>
-          <a href="/" aria-label="Tailgate Official home" style={{ display: 'flex' }}>
-            <img src="/brand/tailgate-logo-navy.png" alt="Tailgate" style={{ height: 44, width: 'auto' }} />
-          </a>
-          <div className="tg-navlinks" style={{ display: 'flex', gap: 28, fontSize: 16, fontWeight: 500, flex: 1 }}>
-            <a href="#how">Fundraise</a>
-            <a href="#discounts">Discounts</a>
-            <a href="#shop">Merch</a>
-            <a href="#creators">Creators</a>
-            <a href="#story">Our Story</a>
+      {/* 2. Header: links left, logo centered, actions right */}
+      <header style={{ background: '#ffffff', borderBottom: '1px solid #e3e7ef' }}>
+        <nav className="tg-nav tg-head" aria-label="Main" style={{ maxWidth: 1320, margin: '0 auto', padding: '14px 32px', display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: '12px 24px' }}>
+          <div className="tg-d" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 30px', fontSize: 13, fontWeight: 700, letterSpacing: '0.08em' }}>
+            <a href="#creators">Become a Creator</a>
+            <a href="#store">Store</a>
+            <a href="#apply">Apply Now</a>
           </div>
-          <div style={{ marginLeft: 'auto' }}><GetStarted onClick={onGetStarted} /></div>
+          <a href="/" aria-label="Tailgate Official home" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}><img src="/brand/tailgate-wordmark-navy.png" alt="Tailgate" style={{ height: 46, width: 'auto', display: 'block' }} /></a>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }}>
+            <a className="tg-navy tg-d" href="/login" onClick={act('login')} style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.08em', padding: '13px 24px', background: NAVY, borderRadius: 999, color: '#ffffff', marginRight: 8, textDecoration: 'none' }}>Get Started</a>
+            <a className="tg-icon" href="/login" onClick={act('login')} aria-label="Account" style={{ width: 44, height: 44, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#ffffff' }}><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={NAVY} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="10" r="3.2" /><path d="M5.8 19a7 7 0 0 1 12.4 0" /></svg></a>
+            <a className="tg-icon" href="#store" aria-label="Store" style={{ width: 44, height: 44, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#ffffff' }}><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={NAVY} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8h12l1 13H5z" /><path d="M9 8a3 3 0 0 1 6 0" /></svg></a>
+          </div>
         </nav>
       </header>
 
-      <section style={{ background: PAGE, overflow: 'hidden' }}>
-        <div style={{ ...wrap, paddingTop: 72, paddingBottom: 80, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 48, alignItems: 'center' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-            <span style={eyebrow}>Holiday 2026</span>
-            <h1 style={{ margin: 0, fontWeight: 800, fontSize: 'clamp(46px, 5.6vw, 76px)', lineHeight: 1, letterSpacing: '-0.035em', color: NAVY }}>The Season<br />of Giving</h1>
-            <p style={{ margin: 0, fontSize: 19, lineHeight: 1.55, color: BODY, maxWidth: 500 }}>
-              A digital discount card that lives in Apple Wallet. Get the $25 Local Pass for the spots near you, or the $50 Tailgate Pass for discounts nationwide. The money goes straight to the program you support.
-            </p>
-            <div><GetStarted onClick={onGetStarted} size="lg" /></div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px 22px', fontSize: 15, color: BODY, fontWeight: 500 }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Check />Renews yearly</span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Check />Lives in Apple Wallet</span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Check />Money goes to your team</span>
+      {/* 3. Hero slider: three banners */}
+      <section id="top" aria-roledescription="carousel" aria-label="Featured" style={{ position: 'relative', overflow: 'hidden' }}>
+        <div key={s} className="tg-in" style={{ position: 'relative', minHeight: 600, display: 'flex', alignItems: 'center' }}>
+          <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: B.bg, backgroundImage: B.image ? `url(${B.image})` : 'none', backgroundSize: 'cover', backgroundPosition: 'center' }} />
+          <div style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: 1320, margin: '0 auto', padding: '72px clamp(24px, 7vw, 96px) 84px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 22, color: B.light ? '#ffffff' : NAVY }}>
+            <span className="tg-d" style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.16em', color: B.eyebrowColor, textShadow: B.shadow ? '0 2px 8px rgba(8,30,90,0.45)' : 'none' }}>{B.eyebrow}</span>
+            {(() => { const H = B.h || 'h2'; return <H className="tg-d" style={{ margin: 0, maxWidth: 760, fontSize: 'clamp(42px, 5.6vw, 80px)', lineHeight: 0.98, letterSpacing: '-0.015em', color: B.light ? '#ffffff' : NAVY, textShadow: B.shadow ? '0 4px 18px rgba(8,30,90,0.45)' : 'none' }}>{B.title}</H>; })()}
+            <p style={{ margin: 0, maxWidth: 540, fontSize: 19, lineHeight: 1.55, color: B.light ? (B.shadow ? '#ffffff' : ON_NAVY) : BODY, textShadow: B.shadow ? '0 2px 8px rgba(8,30,90,0.45)' : 'none' }}>{B.text}</p>
+            <a className={`${B.ctaStyle === 'white' ? 'tg-white' : 'tg-navy'} tg-d`} href={href(B.action)} onClick={act(B.action)} style={pill(B.ctaStyle)}>{B.cta}</a>
+          </div>
+        </div>
+        <button className="tg-arrow" type="button" aria-label="Previous banner" onClick={() => goS(s - 1)} style={{ position: 'absolute', zIndex: 2, left: 24, top: '50%', marginTop: -24, width: 48, height: 48, borderRadius: '50%', background: '#ffffff', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(16,31,107,0.18)' }}><Chevron dir="left" size={18} /></button>
+        <button className="tg-arrow" type="button" aria-label="Next banner" onClick={() => goS(s + 1)} style={{ position: 'absolute', zIndex: 2, right: 24, top: '50%', marginTop: -24, width: 48, height: 48, borderRadius: '50%', background: '#ffffff', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(16,31,107,0.18)' }}><Chevron size={18} /></button>
+        <div style={{ position: 'absolute', zIndex: 2, left: 0, right: 0, bottom: 8, display: 'flex', justifyContent: 'center' }}>
+          {BANNERS.map((_, i) => (
+            <button key={i} type="button" aria-label={`Show banner ${i + 1}`} aria-current={i === s} onClick={() => goS(i)} style={{ width: 44, height: 44, background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <span style={{ display: 'block', height: 10, borderRadius: 999, border: `1px solid ${NAVY}`, width: i === s ? 28 : 10, background: i === s ? '#ffffff' : 'rgba(255,255,255,0.35)', transition: 'width .2s ease' }} />
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* 4. Options carousel */}
+      <section id="store" style={{ background: '#ffffff' }}>
+        <div style={{ maxWidth: 1320, margin: '0 auto', padding: '72px 32px 88px', position: 'relative' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, marginBottom: 32 }}>
+            <h2 className="tg-d" style={{ margin: 0, fontSize: 'clamp(30px, 3.4vw, 44px)', lineHeight: 1.02, letterSpacing: '-0.01em', color: NAVY }}>Everything Tailgate</h2>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button className="tg-ghost" type="button" aria-label="Scroll back" onClick={() => scrollRow(-584)} style={{ width: 46, height: 46, borderRadius: '50%', background: '#ffffff', border: '1px solid #d3d9e6', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Chevron dir="left" /></button>
+              <button className="tg-ghost" type="button" aria-label="Scroll forward" onClick={() => scrollRow(584)} style={{ width: 46, height: 46, borderRadius: '50%', background: '#ffffff', border: '1px solid #d3d9e6', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Chevron /></button>
             </div>
           </div>
+          <div id="tg-row" className="tg-row" style={{ display: 'flex', gap: 20, overflowX: 'auto', scrollSnapType: 'x mandatory', paddingBottom: 4 }}>
+            {STORE.map(c => (
+              <div key={c.title} className="tg-card" style={{ flex: '0 0 272px', scrollSnapAlign: 'start', display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div className="tg-tile" style={{ width: '100%', aspectRatio: '1 / 1', background: c.bg, borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Truck color={c.logo} /></div>
+                <div className="tg-d" style={{ marginTop: 6, fontSize: 17, letterSpacing: '0.01em', color: NAVY }}>{c.title}</div>
+                <div style={{ fontSize: 15, lineHeight: 1.5, color: BODY, minHeight: 46 }}>{c.price && <strong style={{ color: NAVY }}>{c.price} </strong>}{c.text}</div>
+                <a className="tg-navy tg-d" href={href(c.href)} onClick={act(c.href)} {...ext(c.href)} style={{ marginTop: 4, textAlign: 'center', fontSize: 13, fontWeight: 700, letterSpacing: '0.08em', padding: 15, background: NAVY, color: '#ffffff', borderRadius: 999, textDecoration: 'none' }}>{c.cta}</a>
+              </div>
+            ))}
+          </div>
+          <p style={{ margin: '20px 0 0', fontSize: 13, color: '#6b7280' }}>Passes renew yearly. Processing fee and tax are added at checkout.</p>
+        </div>
+      </section>
 
-          <div className="tg-hero-visual" style={{ position: 'relative', minHeight: 560, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-            <div aria-hidden="true" style={{ position: 'absolute', width: 440, height: 440, maxWidth: '90%', aspectRatio: '1', borderRadius: '50%', background: BLUE_SOFT }} />
-            <div style={{ position: 'relative', width: 270, height: 548, borderRadius: 44, background: INK, padding: 12, boxShadow: '0 30px 60px rgba(16,31,107,0.22)' }}>
-              <div style={{ width: '100%', height: '100%', borderRadius: 34, background: '#f4f6f9', padding: '22px 16px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 14 }}>
-                <div style={{ fontWeight: 700, fontSize: 22 }}>Wallet</div>
-                <div style={{ background: NAVY, borderRadius: 16, padding: 18, color: '#ffffff', display: 'flex', flexDirection: 'column', gap: 20 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <img src="/brand/tailgate-logo-white.png" alt="" style={{ height: 30, width: 'auto' }} />
-                    <span style={{ fontSize: 11, fontWeight: 700, background: BLUE, padding: '4px 8px', borderRadius: 999 }}>2026</span>
-                  </div>
-                  <div>
-                    <div style={{ fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#a9b8ec' }}>Supporting</div>
-                    <div style={{ fontSize: 17, fontWeight: 700 }}>Your Team Name</div>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#a9b8ec' }}><span>Member card</span><span>Renews yearly</span></div>
+      {/* 5. Split banner with icon row */}
+      <section id="fundraise" style={{ background: BLUE_SOFT, overflow: 'hidden' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(420px, 100%), 1fr))', alignItems: 'stretch' }}>
+          <div style={{ padding: '88px clamp(24px, 7vw, 110px)', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 30 }}>
+            <h2 className="tg-d" style={{ margin: 0, fontSize: 'clamp(34px, 4vw, 56px)', lineHeight: 1, letterSpacing: '-0.015em', color: NAVY }}>A fundraiser that pays every year</h2>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: '22px 14px', maxWidth: 560 }}>
+              {[
+                ['$17.50 per Local Pass', <path key="a" d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />],
+                ['$30 per Tailgate Pass', <g key="b"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></g>],
+                ['Paid again on every renewal', <path key="c" d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4" />],
+                ['No cash to collect', <g key="d"><rect x="6" y="2" width="12" height="20" rx="3" /><path d="M10 18h4" /></g>],
+              ].map(([t, icon]) => (
+                <div key={t} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, textAlign: 'center' }}>
+                  <span style={{ width: 68, height: 68, borderRadius: '50%', border: `2px solid ${NAVY}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={NAVY} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{icon}</svg></span>
+                  <span style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.35, color: NAVY }}>{t}</span>
                 </div>
-                <div style={{ background: '#ffffff', borderRadius: 14, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Your discounts</div>
-                  {[['Local eats', 'Active'], ['Coffee & treats', 'Active'], ['Nationwide brands', 'New']].map(([k, v]) => (
-                    <div key={k} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}><span>{k}</span><span style={{ color: BLUE_DEEP, fontWeight: 700 }}>{v}</span></div>
-                  ))}
+              ))}
+            </div>
+            <a className="tg-navy tg-d" href={FUNDRAISE_URL} target="_blank" rel="noopener noreferrer" style={pill('navy')}>Start a Fundraiser</a>
+          </div>
+          <div style={{ width: '100%', minHeight: 460, background: '#c5dcf7', borderRadius: '240px 0 0 240px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 24px', boxSizing: 'border-box' }}>
+            <div style={{ width: 240, borderRadius: 40, background: '#1a1d24', padding: 11, boxShadow: '0 30px 60px rgba(16,31,107,0.22)' }}>
+              <div style={{ borderRadius: 30, background: '#f4f6f9', padding: '20px 14px', display: 'flex', flexDirection: 'column', gap: 12, minHeight: 380 }}>
+                <div style={{ fontWeight: 700, fontSize: 20 }}>Wallet</div>
+                <div style={{ background: NAVY, borderRadius: 14, padding: 16, color: '#ffffff', display: 'flex', flexDirection: 'column', gap: 18 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><img src="/brand/tailgate-logo-white.png" alt="" style={{ height: 26, width: 'auto' }} /><span style={{ fontSize: 10, fontWeight: 700, background: BLUE, padding: '3px 8px', borderRadius: 999 }}>Active</span></div>
+                  <div><div style={{ fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#a9b8ec' }}>Supporting</div><div style={{ fontSize: 16, fontWeight: 700 }}>Your Team Name</div></div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#a9b8ec' }}><span>Tailgate Pass</span><span>Renews yearly</span></div>
+                </div>
+                <div style={{ background: '#ffffff', borderRadius: 12, padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 8, fontSize: 12 }}>
+                  {[['Local eats', 'Active'], ['Coffee & treats', 'Active'], ['Nationwide brands', 'New']].map(([k, v]) => <div key={k} style={{ display: 'flex', justifyContent: 'space-between' }}><span>{k}</span><span style={{ color: BLUE_DEEP, fontWeight: 700 }}>{v}</span></div>)}
                 </div>
               </div>
             </div>
-            <div style={{ position: 'absolute', top: 24, right: 0, background: '#ffffff', borderRadius: 16, padding: '12px 16px', boxShadow: SHADOW, display: 'flex', alignItems: 'center', gap: 10 }}>
-              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={BLUE} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
-              <div><div style={{ fontWeight: 700, fontSize: 14 }}>Now nationwide</div><div style={{ fontSize: 12, color: MUTED }}>With the Tailgate Pass</div></div>
-            </div>
-            <div style={{ position: 'absolute', bottom: 36, left: 0, background: '#ffffff', borderRadius: 16, padding: '12px 16px', boxShadow: SHADOW, display: 'flex', alignItems: 'center', gap: 10 }}>
-              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={BLUE} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="8" width="18" height="13" rx="2" /><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z" /></svg>
-              <div><div style={{ fontWeight: 700, fontSize: 14 }}>Give a card</div><div style={{ fontSize: 12, color: MUTED }}>The gift that funds a team</div></div>
-            </div>
           </div>
         </div>
       </section>
 
-      <section style={{ background: BLUE_SOFT, color: NAVY }}>
-        <div style={{ ...wrap, paddingTop: 22, paddingBottom: 22, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '12px 24px', fontWeight: 700, fontSize: 19 }}>
-          {['Greek Life', 'Youth Sports', 'High School Athletics', 'Schools', 'Nonprofits'].map((t, i) => (
-            <span key={t} style={{ display: 'inline-flex', gap: 24 }}>{i > 0 && <span aria-hidden="true" style={{ color: BLUE }}>✦</span>}{t}</span>
-          ))}
-        </div>
-      </section>
-
-      <section id="how" style={{ ...wrap, paddingTop: 96, paddingBottom: 40 }}>
-        <div style={{ textAlign: 'center', maxWidth: 640, margin: '0 auto 48px' }}>
-          <h2 style={{ ...h2, fontSize: 44, marginBottom: 12 }}>Fundraising, made easy</h2>
-          <p style={{ margin: 0, fontSize: 18, lineHeight: 1.5, color: BODY }}>No boxes of candy bars or coupon books. Your supporters get a card they'll actually use, and your program keeps the money.</p>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 20 }}>
-          {[
-            ['Sign up your group', "Tell us about your team, chapter or school and we'll set up your fundraiser page."],
-            ['Share your link', 'Supporters buy a pass in seconds and it drops right into their Apple Wallet.'],
-            ['Get paid', 'The money goes straight to your program, and the pass renews every year.'],
-          ].map(([t, d], i) => (
-            <div key={t} style={{ background: PAGE, border: `1px solid ${LINE}`, borderRadius: 16, padding: 32, display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <span style={{ width: 48, height: 48, borderRadius: '50%', background: NAVY, color: '#ffffff', fontWeight: 800, fontSize: 20, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</span>
-              <h3 style={{ margin: 0, fontSize: 21, fontWeight: 600 }}>{t}</h3>
-              <p style={{ margin: 0, fontSize: 16, lineHeight: 1.55, color: BODY }}>{d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="shop" style={{ ...wrap, paddingTop: 64, paddingBottom: 96 }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, marginBottom: 32 }}>
-          <h2 style={{ ...h2, fontSize: 44 }}>Shop Tailgate</h2>
-          <span style={{ fontSize: 15, color: MUTED, fontWeight: 500 }}>Merch drops soon</span>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 20 }}>
-          {[
-            ['The Tailgate Card', '$25 Local Pass or $50 Tailgate Pass', true],
-            ['Season of Giving Hoodie', 'Coming soon', false],
-            ['Tailgate Dad Hat', 'Coming soon', false],
-            ['Team Spirit Tee', 'Coming soon', false],
-          ].map(([name, sub, live]) => (
-            <div key={name} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <div style={{ width: '100%', aspectRatio: '1 / 1', background: live ? NAVY : '#f4f6f9', borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <img src={live ? '/brand/tailgate-logo-white.png' : '/brand/tailgate-logo-navy.png'} alt="" style={{ width: '50%', height: 'auto', opacity: live ? 1 : 0.35 }} />
-              </div>
-              <span style={{ alignSelf: 'flex-start', fontSize: 12, fontWeight: 700, color: live ? '#ffffff' : BLUE_DEEP, background: live ? NAVY : BLUE_SOFT, padding: '4px 10px', borderRadius: 999 }}>{live ? 'Available now' : 'Coming soon'}</span>
-              <div style={{ fontWeight: 600, fontSize: 18 }}>{name}</div>
-              <div style={{ fontSize: 15, color: MUTED }}>{sub}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="discounts" style={{ background: NAVY, color: '#ffffff' }}>
-        <div style={{ ...wrap, paddingTop: 80, paddingBottom: 80, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 40, alignItems: 'center' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-            <h2 style={{ ...h2, color: '#ffffff', fontSize: 48 }}>Local favorites.<br />Now nationwide.</h2>
-            <p style={{ margin: 0, fontSize: 18, lineHeight: 1.55, color: ON_NAVY }}>The Local Pass covers the spots in your hometown. The Tailgate Pass comes with you on the road, with discounts across the country.</p>
-            <div><GetStarted onClick={onGetStarted} light /></div>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 14 }}>
+      {/* 6. Who it's for */}
+      <section style={{ background: '#ffffff' }}>
+        <div style={{ maxWidth: 1320, margin: '0 auto', padding: '96px 32px', display: 'flex', flexDirection: 'column', gap: 44 }}>
+          <h2 className="tg-d" style={{ margin: 0, textAlign: 'center', fontSize: 'clamp(32px, 3.8vw, 52px)', lineHeight: 1.02, letterSpacing: '-0.015em', color: NAVY }}>Built for every team</h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(150px, 100%), 1fr))', gap: 'clamp(12px, 2vw, 24px)' }}>
             {[
-              ['Renews yearly', 'A fresh card every season, the same easy ask.'],
-              ['Always in your pocket', 'It lives in Apple Wallet. Nothing to print or lose.'],
-              ['Straight to the program', 'Supporters know exactly where their money goes.'],
-              ['Great gift', 'Give a card this holiday and fund a team at the same time.'],
-            ].map(([t, d]) => (
-              <div key={t} style={{ background: NAVY_2, borderRadius: 16, padding: 24 }}>
-                <div style={{ fontWeight: 600, fontSize: 18, marginBottom: 6 }}>{t}</div>
-                <div style={{ fontSize: 15, lineHeight: 1.5, color: ON_NAVY }}>{d}</div>
-              </div>
+              ['Youth Sports', BLUE_SOFT, <g key="1"><circle cx="12" cy="12" r="9" /><path d="M12 3l3 4-3 3-3-3zM3.5 10l5-1M20.5 10l-5-1M8 20l1-5h6l1 5" /></g>],
+              ['High School Athletics', '#d3e3f8', <g key="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4" /></g>],
+              ['Greek Life', BLUE_SOFT, <g key="3"><path d="M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10M2 10l10-6 10 6z" /></g>],
+              ['Schools and Nonprofits', '#d3e3f8', <g key="4"><path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6.6 5.3 5.3 0 0 1 21.3 12C19 16.6 12 21 12 21z" /></g>],
+            ].map(([t, bg, icon]) => (
+              <a key={t} href={FUNDRAISE_URL} target="_blank" rel="noopener noreferrer" className="tg-card" style={{ display: 'flex', flexDirection: 'column', borderRadius: 16, overflow: 'hidden', textDecoration: 'none', background: '#f6f7fa' }}>
+                <div className="tg-tile" style={{ width: '100%', aspectRatio: '1 / 1', background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg aria-hidden="true" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">{icon}</svg></div>
+                <div className="tg-d" style={{ padding: '22px 12px', textAlign: 'center', fontSize: 16, letterSpacing: '0.04em', color: NAVY }}>{t}</div>
+              </a>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="creators" style={{ ...wrap, paddingTop: 96, paddingBottom: 96, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 56, alignItems: 'center' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          <span style={eyebrow}>Tailgate Creators</span>
-          <h2 style={{ ...h2, fontSize: 48 }}>Become a Tailgate Creator</h2>
-          <p style={{ margin: 0, fontSize: 18, lineHeight: 1.55, color: BODY }}>Love youth sports, Greek life or your local community? Partner with us, share Tailgate with your audience, and earn on every card you help sell.</p>
-          {[
-            ['Paid partnership plus commission', 'Get paid for content and earn on every sale you drive.'],
-            ['Grow into an ambassador', 'Start with a campaign and build a long term relationship with us.'],
-            ['Your own payout dashboard', "Sign in anytime to see what you've earned and when you get paid."],
-          ].map(([t, d]) => (
-            <div key={t} style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
-              <span style={{ flex: 'none', width: 36, height: 36, borderRadius: 10, background: BLUE_SOFT, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Check /></span>
-              <div><div style={{ fontWeight: 600, fontSize: 17 }}>{t}</div><div style={{ fontSize: 15, color: BODY, lineHeight: 1.5 }}>{d}</div></div>
+      {/* 7. Creators and application */}
+      <section id="creators" style={{ background: NAVY, color: '#ffffff' }}>
+        <div style={{ maxWidth: 1320, margin: '0 auto', padding: '96px 32px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(380px, 100%), 1fr))', gap: 56, alignItems: 'center' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <span className="tg-d" style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.16em', color: SKY }}>Creator program</span>
+            <h2 className="tg-d" style={{ margin: 0, fontSize: 'clamp(34px, 4vw, 56px)', lineHeight: 1, letterSpacing: '-0.015em', color: '#ffffff' }}>Become a Tailgate Creator</h2>
+            <p style={{ margin: 0, maxWidth: 520, fontSize: 18, lineHeight: 1.6, color: ON_NAVY }}>Partner with Tailgate to share the fundraising card families actually use. We review every application personally.</p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontSize: 16 }}>
+              {['Paid content partnership plus commission', 'A path to a long term ambassador role', 'Your own login to track earnings and payouts'].map(t => <span key={t} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}><Check />{t}</span>)}
+            </div>
+            <div className="tg-d" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 18px', fontSize: 13, fontWeight: 700, letterSpacing: '0.1em', color: SKY }}>
+              <span>1. Apply</span><span>2. Get approved</span><span>3. Share</span><span>4. Get paid</span>
+            </div>
+          </div>
+          <form id="apply" onSubmit={submitApp} style={{ background: '#ffffff', borderRadius: 20, padding: 'clamp(22px, 3vw, 36px)', display: 'flex', flexDirection: 'column', gap: 16, color: '#1a1d24' }}>
+            <h3 className="tg-d" style={{ margin: '0 0 2px', fontSize: 22, letterSpacing: 0, color: NAVY }}>Apply now</h3>
+            {appState.done ? (
+              <div role="status" style={{ background: BLUE_SOFT, color: BLUE_DEEP, borderRadius: 12, padding: '18px 16px', fontSize: 15, lineHeight: 1.5 }}><strong>Thanks, we got it.</strong> We review every application personally and will email you if it's a fit.</div>
+            ) : (<>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))', gap: 14 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><label htmlFor="ap-name" style={label}>Name</label><input id="ap-name" type="text" autoComplete="name" placeholder="Your name" value={app.name} onChange={e => setApp({ ...app, name: e.target.value })} style={input} /></div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><label htmlFor="ap-email" style={label}>Email</label><input id="ap-email" type="email" autoComplete="email" placeholder="you@email.com" value={app.email} onChange={e => setApp({ ...app, email: e.target.value })} style={input} /></div>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><label htmlFor="ap-handle" style={label}>Social handles</label><input id="ap-handle" type="text" placeholder="@yourhandle" value={app.handles} onChange={e => setApp({ ...app, handles: e.target.value })} style={input} /></div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><label htmlFor="ap-aud" style={label}>Audience</label><select id="ap-aud" value={app.audience} onChange={e => setApp({ ...app, audience: e.target.value })} style={input}><option>Youth sports parents</option><option>Coaches and athletic directors</option><option>Greek life</option><option>Local community</option></select></div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><label htmlFor="ap-why" style={label}>Why do you want to partner with Tailgate?</label><textarea id="ap-why" rows={3} placeholder="A few sentences" value={app.why} onChange={e => setApp({ ...app, why: e.target.value })} style={{ ...input, resize: 'vertical' }} /></div>
+              {appState.error && <div role="alert" style={{ background: '#fbe6e6', color: '#a32626', borderRadius: 10, padding: '10px 14px', fontSize: 14 }}>{appState.error}</div>}
+              <button className="tg-navy tg-d" type="submit" disabled={appState.busy} style={{ fontSize: 14, fontWeight: 800, letterSpacing: '0.08em', padding: 17, background: NAVY, color: '#ffffff', border: 'none', borderRadius: 999, cursor: 'pointer', opacity: appState.busy ? 0.7 : 1 }}>{appState.busy ? 'Sending…' : 'Submit Application'}</button>
+              <p style={{ margin: 0, fontSize: 13, color: '#6b7280', textAlign: 'center' }}>Approved creators receive an email invitation to set up their login.</p>
+            </>)}
+          </form>
+        </div>
+      </section>
+
+      {/* 8. Founder story: photo left, panel right */}
+      <section id="story" style={{ background: BLUE_SOFT }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(420px, 100%), 1fr))', alignItems: 'stretch' }}>
+          <div style={{ position: 'relative', minHeight: 620 }}>
+            <img src="/brand/sean-huffman.jpg" alt="Sean Huffman, founder of Tailgate" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 30%' }} />
+            <div style={{ position: 'absolute', zIndex: 1, right: 0, top: 64, background: '#ffffff', borderRadius: '12px 0 0 12px', padding: '12px 22px 12px 18px' }}>
+              <div style={{ fontSize: 18, color: NAVY }}><strong>Sean Huffman,</strong> <em>founder</em></div>
+              <a href="https://instagram.com/tailgate.usa" target="_blank" rel="noopener noreferrer" style={{ fontSize: 15, color: BODY, textDecoration: 'none' }}>@tailgate.usa</a>
+            </div>
+          </div>
+          <div style={{ padding: '88px clamp(24px, 6vw, 96px)', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', gap: 22 }}>
+            <h2 className="tg-d" style={{ margin: 0, fontSize: 'clamp(30px, 3.4vw, 46px)', lineHeight: 1.04, letterSpacing: '-0.015em', color: NAVY }}>Built in Bridgeport, West Virginia</h2>
+            <p style={{ margin: 0, maxWidth: 560, fontSize: 17, lineHeight: 1.65, color: '#26355f' }}>Tailgate began while Sean was photographing high school sports across West Virginia. Coaches and boosters needed a simpler way to raise money, so he built one: a discount card local businesses welcome, supporters use, and programs earn from.</p>
+            <p style={{ margin: 0, maxWidth: 560, fontSize: 17, lineHeight: 1.65, color: '#26355f' }}>In 2024 he left WVU to build Tailgate full time. Today the card lives in Apple Wallet, renews every year, and supports teams, chapters and nonprofits across the country.</p>
+            <a className="tg-navy tg-d" href={FUNDRAISE_URL} target="_blank" rel="noopener noreferrer" style={{ ...pill('navy'), alignSelf: 'center' }}>Our Story</a>
+          </div>
+        </div>
+      </section>
+
+      {/* 9. Partner ticker */}
+      <section aria-label="Programs that fundraise with Tailgate" style={{ background: NAVY, color: '#ffffff', overflow: 'hidden', borderBottom: '1px solid #2a3c93' }}>
+        <div className="tg-track tg-d" style={{ display: 'flex', width: 'max-content', padding: '30px 0', fontSize: 19, letterSpacing: '0.06em', whiteSpace: 'nowrap' }}>
+          {[0, 1].map(k => (
+            <div key={k} aria-hidden={k === 1} style={{ display: 'flex', gap: 64, paddingRight: 64 }}>
+              {['Youth Leagues', 'Booster Clubs', 'High School Athletics', 'Fraternities and Sororities', 'Schools', 'Nonprofits'].flatMap(t => [<span key={t}>{t}</span>, <span key={t + '*'} style={{ color: '#6f8fe0' }}>★</span>])}
             </div>
           ))}
-          <div><GetStarted onClick={onGetStarted} size="lg" /></div>
-        </div>
-
-        <div style={{ background: PAGE, borderRadius: 24, padding: 'clamp(16px, 4vw, 32px)' }}>
-          <div style={{ background: '#ffffff', border: `1px solid ${LINE}`, borderRadius: 16, padding: 24, boxShadow: SHADOW, display: 'flex', flexDirection: 'column', gap: 18 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <img src="/brand/tailgate-logo-navy.png" alt="" style={{ height: 28, width: 'auto' }} />
-              <span style={{ fontSize: 12, fontWeight: 600, color: MUTED, background: '#f4f6f9', padding: '5px 10px', borderRadius: 999 }}>Sample data</span>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(96px, 1fr))', gap: 10 }}>
-              {[['This period', '$420.00', NAVY], ['Pending', '$135.00', BLUE], ['Next payout', 'Fri', NAVY]].map(([k, v, c]) => (
-                <div key={k} style={{ background: PAGE, borderRadius: 12, padding: 14 }}><div style={{ fontSize: 12, color: MUTED }}>{k}</div><div style={{ fontSize: 19, fontWeight: 700, color: c, whiteSpace: 'nowrap' }}>{v}</div></div>
-              ))}
-            </div>
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: MUTED, marginBottom: 6 }}><span>Goal this month</span><span style={{ color: BLUE_DEEP, fontWeight: 600 }}>72%</span></div>
-              <div style={{ height: 8, background: '#e9edf3', borderRadius: 999 }}><div style={{ width: '72%', height: '100%', background: BLUE, borderRadius: 999 }} /></div>
-            </div>
-            <div>
-              {[['Content partnership', 'Paid', BLUE_DEEP], ['Card sales commission', 'Pending', '#9a5b00'], ['Season of Giving bonus', 'Pending', '#9a5b00']].map(([k, v, c], i) => (
-                <div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 0', borderBottom: i < 2 ? `1px solid ${LINE}` : 'none', fontSize: 14 }}><span>{k}</span><span style={{ fontWeight: 600, color: c }}>{v}</span></div>
-              ))}
-            </div>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(70px, 1fr))', gap: 8, marginTop: 22, textAlign: 'center', fontSize: 13, fontWeight: 600, color: NAVY }}>
-            <div>1. Apply</div><div>2. Get approved</div><div>3. Share</div><div>4. Get paid</div>
-          </div>
         </div>
       </section>
 
-      <section id="story" style={{ background: PAGE }}>
-        <div style={{ ...wrap, paddingTop: 88, paddingBottom: 88, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 48, alignItems: 'center' }}>
-          <div style={{ width: '100%', aspectRatio: '4 / 3', background: NAVY, borderRadius: 20, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <img src="/brand/tailgate-logo-white.png" alt="" style={{ width: '55%', height: 'auto' }} />
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <h2 style={{ ...h2, fontSize: 42 }}>Built in West Virginia</h2>
-            <p style={{ margin: 0, fontSize: 18, lineHeight: 1.6, color: BODY }}>Tailgate started in Bridgeport with a simple idea: fundraising should help local businesses, reward supporters, and put real money back into the programs that need it.</p>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ ...wrap, paddingTop: 80, paddingBottom: 80, textAlign: 'center' }}>
-        <h2 style={{ ...h2, fontSize: 38, marginBottom: 10 }}>Ready to get going?</h2>
-        <p style={{ margin: '0 0 24px', fontSize: 17, color: BODY }}>Sign in or create your account to see your payouts.</p>
-        <GetStarted onClick={onGetStarted} size="lg" />
-      </section>
-
+      {/* 10. Footer: signup left, links right */}
       <footer className="tg-foot" style={{ background: NAVY, color: '#ffffff' }}>
-        <div style={{ ...wrap, paddingTop: 56, paddingBottom: 28, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 32 }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <img src="/brand/tailgate-logo-white.png" alt="Tailgate" style={{ height: 44, width: 'auto', alignSelf: 'flex-start' }} />
-            <span style={{ fontSize: 14, color: ON_NAVY, lineHeight: 1.5 }}>Fundraising that gives back to your team and your town.</span>
+        <div style={{ maxWidth: 1200, margin: '0 auto', padding: '80px 32px 64px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(360px, 100%), 1fr))', gap: 56, alignItems: 'center' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 14 }}>
+            <h2 className="tg-d" style={{ margin: 0, fontSize: 24, letterSpacing: '0.01em', color: '#ffffff' }}>Don't miss a thing</h2>
+            <p style={{ margin: 0, maxWidth: 420, fontSize: 17, lineHeight: 1.5, color: ON_NAVY }}>Get updates on new discounts, creator openings and fundraising news.</p>
+            {newsState.done ? (
+              <div role="status" style={{ marginTop: 6, fontSize: 16, fontWeight: 600, color: SKY }}>You're on the list. Thanks!</div>
+            ) : (
+              <form onSubmit={submitNews} style={{ width: '100%', maxWidth: 400, display: 'flex', flexDirection: 'column', gap: 10, marginTop: 6 }}>
+                <label htmlFor="tg-news" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>Email address</label>
+                <input id="tg-news" type="email" autoComplete="email" placeholder="Enter your email" value={news} onChange={e => setNews(e.target.value)} style={{ fontFamily: 'inherit', fontSize: 15, padding: '14px 20px', border: 'none', borderRadius: 999 }} />
+                {newsState.error && <div role="alert" style={{ fontSize: 14, color: '#ffd0d0' }}>{newsState.error}</div>}
+                <button className="tg-white tg-d" type="submit" disabled={newsState.busy} style={{ fontSize: 14, fontWeight: 800, letterSpacing: '0.08em', padding: 15, background: BLUE_SOFT, color: NAVY, border: 'none', borderRadius: 999, cursor: 'pointer' }}>{newsState.busy ? 'Sending…' : 'Stay in Touch'}</button>
+              </form>
+            )}
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 15 }}><span style={{ fontWeight: 600 }}>Fundraise</span><a href="https://www.jointailgate.com">Start a fundraiser</a><a href="#discounts">Discounts</a></div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 15 }}><span style={{ fontWeight: 600 }}>Team</span><a href="#creators">Become a Creator</a><a href="/login">Sign in</a><a href="#story">Our Story</a></div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 15 }}><span style={{ fontWeight: 600 }}>Support</span><a href="mailto:shuffman@tailgateofficial.com">Contact us</a></div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 26 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center' }}>
+              <a href="https://instagram.com/tailgate.usa" target="_blank" rel="noopener noreferrer" aria-label="Instagram" style={{ width: 48, height: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ffffff' }}><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" /></svg></a>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', borderTop: '1px solid #c9d3f2' }}>
+              {[
+                ['Creators', [['Become a Creator', '#creators'], ['Apply Now', '#apply'], ['Creator Login', 'login']]],
+                ['Store', [['Local Pass', BUY_URL], ['Tailgate Pass', BUY_URL], ['Gift a Pass', BUY_URL]]],
+                ['Company', [['Our Story', '#story'], ['Start a Fundraiser', FUNDRAISE_URL], ['Team Login', 'login']]],
+                ['Support', [['Contact', 'mailto:shuffman@tailgateofficial.com'], ['FAQ', FUNDRAISE_URL]]],
+              ].map(([t, links]) => (
+                <details key={t} style={{ borderBottom: '1px solid #c9d3f2' }}>
+                  <summary style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 10px', fontSize: 20 }}>{t}<span aria-hidden="true" style={{ fontSize: 18 }}>+</span></summary>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '0 10px 16px', fontSize: 15 }}>
+                    {links.map(([l, h]) => <a key={l} href={href(h)} onClick={act(h)} {...ext(h)}>{l}</a>)}
+                  </div>
+                </details>
+              ))}
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
+              <div style={{ fontSize: 13, lineHeight: 1.5, color: '#c9d3f2' }}>© 2026 Tailgate Systems Inc.<br />Bridgeport, West Virginia<br />tailgateofficial.com</div>
+              <img src="/brand/tailgate-wordmark-white.png" alt="Tailgate" style={{ height: 40, width: 'auto' }} />
+            </div>
+          </div>
         </div>
-        <div style={{ ...wrap, paddingTop: 18, paddingBottom: 28, borderTop: '1px solid #2a3c93', fontSize: 13, color: ON_NAVY }}>© 2026 Tailgate Systems Inc. · Bridgeport, West Virginia</div>
       </footer>
     </div>
   );
