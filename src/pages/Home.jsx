@@ -262,7 +262,7 @@ export default function Home({ onGetStarted }) {
       <section id="story" style={{ background: BLUE_SOFT }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(420px, 100%), 1fr))', alignItems: 'stretch' }}>
           <div style={{ position: 'relative', minHeight: 620 }}>
-            <img src="/brand/sean-huffman.jpg" alt="Sean Huffman, founder of Tailgate" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 30%' }} />
+            <img src="/brand/sean-huffman.jpg" alt="Sean Huffman, founder of Tailgate" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top' }} />
             <div style={{ position: 'absolute', zIndex: 1, right: 0, top: 64, background: '#ffffff', borderRadius: '12px 0 0 12px', padding: '12px 22px 12px 18px' }}>
               <div style={{ fontSize: 18, color: NAVY }}><strong>Sean Huffman,</strong> <em>founder</em></div>
               <a href="https://instagram.com/tailgate.usa" target="_blank" rel="noopener noreferrer" style={{ fontSize: 15, color: BODY, textDecoration: 'none' }}>@tailgate.usa</a>
