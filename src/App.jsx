@@ -17,7 +17,7 @@ import AgreementPanel from './components/AgreementPanel';
 
 // ─── Supabase ─────────────────────────────────────────────────────
 const ADMIN_EMAIL = 'shuffman@tailgateofficial.com';
-const APP_NAME = 'Tailgate Payday';
+const APP_NAME = 'Tailgate Portal';
 // Fixed sign-up form the merchant uses to get on the card (callers can't change this).
 // The merchant's name + email are auto-filled into the Zoho link.
 const SIGNUP_FORM_BASE = 'https://sign.zoho.com/zsfl/me6QHiMds18lYnMe0ILA?i=9923';
@@ -196,7 +196,7 @@ function ResetPasswordPage({ onDone, onCancel }) {
     <div style={{minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center',padding:'20px',background:'#f1f5f9'}}>
       <div style={{width:'100%',maxWidth:'400px'}}>
         <div style={{textAlign:'center',marginBottom:'28px'}}>
-          <div style={{fontSize:'20px',fontWeight:'600',color:'#0f172a'}}>Tailgate Payday</div>
+          <div style={{fontSize:'20px',fontWeight:'600',color:'#0f172a'}}>Tailgate Portal</div>
           <div style={{fontSize:'14px',color:'#64748b',marginTop:'4px'}}>Choose a new password</div>
         </div>
         <div style={{...CARD,padding:'28px',background:'#ffffff'}}>
@@ -872,14 +872,14 @@ function downloadPaySheet(emp, allPayments, start, end) {
   .ft{text-align:center;font-size:11px;color:#bbb;margin-top:36px;padding-top:14px;border-top:1px solid #eee}
   @media print{body{padding:24px}}</style>
   </head><body>
-  <div class="hdr"><div><div class="co">Tailgate Payday</div><div class="co-sub">Bi-Weekly Pay Sheet</div></div><div style="text-align:right"><div class="lbl">Employee Pay Sheet</div><div class="nm">${emp?.name||'—'}</div><div class="per">${fmtDate(start)} — ${fmtDate(end)}</div></div></div>
+  <div class="hdr"><div><div class="co">Tailgate Portal</div><div class="co-sub">Bi-Weekly Pay Sheet</div></div><div style="text-align:right"><div class="lbl">Employee Pay Sheet</div><div class="nm">${emp?.name||'—'}</div><div class="per">${fmtDate(start)} — ${fmtDate(end)}</div></div></div>
   <div class="sum">
     <div class="sm"><div class="sl">Gross pay this period</div><div class="sv" style="color:#0f172a">${fmt$(total)}</div></div>
     <div class="sm"><div class="sl">Already paid</div><div class="sv" style="color:#0F6E56">${fmt$(paid)}</div></div>
     <div class="sm"><div class="sl">Outstanding</div><div class="sv" style="color:#854F0B">${fmt$(total-paid)}</div></div>
   </div>
   ${pmts.length===0?'<p style="text-align:center;color:#aaa;padding:32px;font-size:14px">No payments in this period</p>':`<table><thead><tr><th>Date</th><th>Type</th><th>Description</th><th style="text-align:right">Amount</th><th style="text-align:center">Status</th></tr></thead><tbody>${rows}</tbody></table>`}
-  <div class="ft">Generated ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})} · Tailgate Payday</div>
+  <div class="ft">Generated ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})} · Tailgate Portal</div>
   </body></html>`;
   const __blob = new Blob([__html], {type:'text/html'});
   const __url = URL.createObjectURL(__blob);
@@ -1000,7 +1000,7 @@ function PayrollView({employees,deals,assignments}) {
 function downloadStubPDF(emp,period,amt){
   const esc=s=>String(s==null?'':s).replace(/[&<>]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch]));
   const rows=(period.entries||[]).filter(e=>e.tier!=='Redacted').map(e=>`<tr><td>${esc(e.business||'—')}</td><td>${esc(e.discountType||e.tier||'')}</td><td style="text-align:right">${e.amount!=null?'$'+(+e.amount).toFixed(2):''}</td></tr>`).join('');
-  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Pay stub — ${esc(emp?.name||'')}</title><style>body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;padding:32px;max-width:640px;margin:0 auto}h1{font-size:20px;margin:0 0 4px}.muted{color:#64748b;font-size:12px}table{width:100%;border-collapse:collapse;font-size:13px;margin:18px 0}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e2e8f0}th{background:#f1f5f9;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#475569}.total{display:flex;justify-content:space-between;align-items:center;background:#E1F5EE;border:1px solid #5DCAA5;border-radius:8px;padding:14px 16px;margin-top:12px}.total b{color:#0F6E56}</style></head><body><h1>Tailgate Payday — Pay stub</h1><div class="muted">${esc(emp?.name||'—')} &middot; ${esc(fmtDate(period.startDate))} &rarr; ${esc(fmtDate(period.endDate))} &middot; ${period.discounts} discount${period.discounts===1?'':'s'}</div>${rows?`<table><thead><tr><th>Business</th><th>Discount</th><th style="text-align:right">Amount</th></tr></thead><tbody>${rows}</tbody></table>`:''}<div class="total"><b>Gross pay</b><b style="font-size:20px">$${(+amt||0).toFixed(2)}</b></div></body></html>`;
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Pay stub — ${esc(emp?.name||'')}</title><style>body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;padding:32px;max-width:640px;margin:0 auto}h1{font-size:20px;margin:0 0 4px}.muted{color:#64748b;font-size:12px}table{width:100%;border-collapse:collapse;font-size:13px;margin:18px 0}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e2e8f0}th{background:#f1f5f9;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#475569}.total{display:flex;justify-content:space-between;align-items:center;background:#E1F5EE;border:1px solid #5DCAA5;border-radius:8px;padding:14px 16px;margin-top:12px}.total b{color:#0F6E56}</style></head><body><h1>Tailgate Portal: Pay stub</h1><div class="muted">${esc(emp?.name||'—')} &middot; ${esc(fmtDate(period.startDate))} &rarr; ${esc(fmtDate(period.endDate))} &middot; ${period.discounts} discount${period.discounts===1?'':'s'}</div>${rows?`<table><thead><tr><th>Business</th><th>Discount</th><th style="text-align:right">Amount</th></tr></thead><tbody>${rows}</tbody></table>`:''}<div class="total"><b>Gross pay</b><b style="font-size:20px">$${(+amt||0).toFixed(2)}</b></div></body></html>`;
   const w=window.open('','_blank'); if(!w){ alert('Please allow pop-ups to download the stub.'); return; }
   w.document.write(html); w.document.close(); w.focus(); setTimeout(()=>{try{w.print();}catch{/* user can print manually */}},300);
 }
@@ -2859,7 +2859,7 @@ function AdminDiscountsView({ employees, calls }) {
   const exportPDF=()=>{
     const esc=s=>String(s==null?'':s).replace(/[&<>]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch]));
     const rows=filtered.map(c=>`<tr><td>${esc(c.business)}</td><td>${esc(area(c))}</td><td>${esc(c.offerDetails||'—')}</td><td>${esc(nameOf(c.callerId))}</td><td>${esc(dateOf(c)||'—')}</td><td>${esc(statusText(c))}</td></tr>`).join('');
-    const html=`<!doctype html><html><head><meta charset="utf-8"><title>Guaranteed Discounts — Tailgate</title><style>body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;padding:28px}h1{font-size:20px;margin:0 0 4px}.sub{color:#64748b;font-size:12px;margin-bottom:18px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e2e8f0;vertical-align:top}th{background:#f1f5f9;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#475569}</style></head><body><h1>Guaranteed Discounts</h1><div class="sub">Tailgate Payday &middot; exported ${esc(today())} &middot; ${filtered.length} discount${filtered.length===1?'':'s'}${term?` &middot; filtered by "${esc(q.trim())}"`:''}</div><table><thead><tr><th>Business</th><th>Area</th><th>Discount text</th><th>Caller</th><th>Date</th><th>Status</th></tr></thead><tbody>${rows||'<tr><td colspan="6">No discounts yet.</td></tr>'}</tbody></table></body></html>`;
+    const html=`<!doctype html><html><head><meta charset="utf-8"><title>Guaranteed Discounts — Tailgate</title><style>body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;padding:28px}h1{font-size:20px;margin:0 0 4px}.sub{color:#64748b;font-size:12px;margin-bottom:18px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e2e8f0;vertical-align:top}th{background:#f1f5f9;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#475569}</style></head><body><h1>Guaranteed Discounts</h1><div class="sub">Tailgate Portal &middot; exported ${esc(today())} &middot; ${filtered.length} discount${filtered.length===1?'':'s'}${term?` &middot; filtered by "${esc(q.trim())}"`:''}</div><table><thead><tr><th>Business</th><th>Area</th><th>Discount text</th><th>Caller</th><th>Date</th><th>Status</th></tr></thead><tbody>${rows||'<tr><td colspan="6">No discounts yet.</td></tr>'}</tbody></table></body></html>`;
     const w=window.open('','_blank'); if(!w){ alert('Please allow pop-ups to export the PDF.'); return; }
     w.document.write(html); w.document.close(); w.focus(); setTimeout(()=>{try{w.print();}catch{/* user can print manually */}},350);
   };
@@ -3543,7 +3543,7 @@ function LeadImportModal({ employees, existing=[], groups=[], onImport, onClose 
 }
 
 // ─── ROOT ─────────────────────────────────────────────────────────
-export default function TailgatePayday() {
+export default function TailgatePortal() {
   useEffect(() => {
     const el = document.createElement('style');
     el.textContent = `
@@ -3819,10 +3819,10 @@ export default function TailgatePayday() {
 
   return (
     <div style={{padding:'20px',maxWidth:'1100px',margin:'0 auto',fontFamily:'var(--font-sans)'}}>
-      <h2 className="sr-only">Tailgate Payday — Payout management</h2>
+      <h2 className="sr-only">Tailgate Portal</h2>
       {/* Brand + actions on top, tabs on their own full-width row so they never squash */}
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:'12px',marginBottom:'12px'}}>
-        <span style={{fontSize:'17px',fontWeight:'600'}}>Tailgate Payday</span>
+        <span style={{fontSize:'17px',fontWeight:'600'}}>Tailgate Portal</span>
         <div style={{display:'flex',gap:'8px',alignItems:'center'}}>
           {ADD_LABEL[tab]&&(
             <button style={BTN(true)} onClick={()=>setModal({type:tab==='employees'?'addEmp':tab==='orgs'?'addOrg':tab==='calls'?'addCall':'addPeriod'})}>
