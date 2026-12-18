@@ -12,7 +12,7 @@ const PRODUCTS = [
   { name: 'Tailgate Hoodie', detail: 'Navy, heavyweight', price: '$55', img: '/brand/shop/hoodie-navy.jpg' },
   { name: 'Tailgate Crewneck', detail: 'Heather grey', price: '$48', img: '/brand/shop/crew-grey.jpg' },
   { name: 'Tailgate Hat', detail: 'Navy, structured', price: '$30', img: '/brand/shop/hat.jpg' },
-  { name: 'Tailgate Football', detail: 'Official size, leather', price: '$45', img: '/brand/shop/football.jpg' },
+  { name: 'Tailgate Football', detail: 'White, official size', price: '$45', img: '/brand/shop/football.jpg' },
 ];
 
 function Chevron() {
