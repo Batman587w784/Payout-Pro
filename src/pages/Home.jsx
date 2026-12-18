@@ -20,11 +20,13 @@ const FACEBOOK_URL = '#';
 const YOUTUBE_URL = '#';
 
 // Hero banners. Drop finished art into public/brand/ and set `image`
-// (1440 x 600 works best); the colour shows until then.
+// (1440 x 600 works best); the colour shows until then. A banner whose art already
+// has its words in it sets `art` instead: the whole banner becomes one link and the
+// words below are kept only for screen readers.
 const BANNERS = [
   { bg: NAVY, image: null, eyebrow: 'Tailgate Official', eyebrowColor: SKY, title: 'The official home of Tailgate', text: 'Fundraising passes, the creator program and the team portal, all in one place.', light: true, cta: 'Get Started', action: 'login', ctaStyle: 'white', h: 'h1' },
   { bg: BLUE_SOFT, image: null, eyebrow: 'Creator program', eyebrowColor: BLUE_DEEP, title: 'Become a Tailgate Creator', text: 'A paid content partnership plus commission, with your own payout dashboard.', light: false, cta: 'Apply Now', action: '#apply', ctaStyle: 'navy' },
-  { bg: BLUE, image: null, eyebrow: 'Now available', eyebrowColor: '#ffffff', title: 'Season of Giving', text: 'Nationwide discounts are now available with the Tailgate Pass.', light: true, cta: 'Shop the Store', action: '#store', ctaStyle: 'white', shadow: true },
+  { bg: BLUE, image: null, eyebrow: 'Now available', eyebrowColor: '#ffffff', title: 'Season of Giving', text: 'Nationwide discounts are now available with the Tailgate Pass.', light: true, cta: 'Shop the Store', action: '#store', ctaStyle: 'white', shadow: true, art: '/brand/season-of-giving.jpg', artFill: 'linear-gradient(180deg, #678df5 0%, #6f93f3 14%, #a8c6f0 86%, #acd1f4 100%)' },
 ];
 
 const ANNOUNCEMENTS = [
@@ -136,7 +138,13 @@ export default function Home({ onGetStarted }) {
 
       {/* 3. Hero slider: three banners */}
       <section id="top" aria-roledescription="carousel" aria-label="Featured" style={{ position: 'relative', overflow: 'hidden' }}>
-        <div key={s} className="tg-in" style={{ position: 'relative', minHeight: 600, display: 'flex', alignItems: 'center' }}>
+        {B.art ? (
+          <a key={s} className="tg-in tg-art" href={href(B.action)} onClick={act(B.action)} style={{ position: 'relative', minHeight: 'max(600px, 42.86vw)', display: 'block', backgroundColor: '#9fc0f2', backgroundImage: `url(${B.art}), ${B.artFill}`, textDecoration: 'none' }}>
+            <span className="tg-art-fade" aria-hidden="true" />
+            <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>{B.eyebrow}: {B.title}. {B.text} {B.cta}</span>
+          </a>
+        ) : (
+        <div key={s} className="tg-in" style={{ position: 'relative', minHeight: 'max(600px, 42.86vw)', display: 'flex', alignItems: 'center' }}>
           <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: B.bg, backgroundImage: B.image ? `url(${B.image})` : 'none', backgroundSize: 'cover', backgroundPosition: 'center' }} />
           <div style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: 1320, margin: '0 auto', padding: '72px clamp(24px, 7vw, 96px) 84px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 22, color: B.light ? '#ffffff' : NAVY }}>
             <span className="tg-d" style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.16em', color: B.eyebrowColor, textShadow: B.shadow ? '0 2px 8px rgba(8,30,90,0.45)' : 'none' }}>{B.eyebrow}</span>
@@ -145,6 +153,7 @@ export default function Home({ onGetStarted }) {
             <a className={`${B.ctaStyle === 'white' ? 'tg-white' : 'tg-navy'} tg-d`} href={href(B.action)} onClick={act(B.action)} style={pill(B.ctaStyle)}>{B.cta}</a>
           </div>
         </div>
+        )}
         <button className="tg-arrow" type="button" aria-label="Previous banner" onClick={() => goS(s - 1)} style={{ position: 'absolute', zIndex: 2, left: 24, top: '50%', marginTop: -24, width: 48, height: 48, borderRadius: '50%', background: '#ffffff', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(16,31,107,0.18)' }}><Chevron dir="left" size={18} /></button>
         <button className="tg-arrow" type="button" aria-label="Next banner" onClick={() => goS(s + 1)} style={{ position: 'absolute', zIndex: 2, right: 24, top: '50%', marginTop: -24, width: 48, height: 48, borderRadius: '50%', background: '#ffffff', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(16,31,107,0.18)' }}><Chevron size={18} /></button>
         <div style={{ position: 'absolute', zIndex: 2, left: 0, right: 0, bottom: 8, display: 'flex', justifyContent: 'center' }}>
