@@ -11,6 +11,7 @@ import { supabase } from './supabaseClient';
 import SignAgreement from './pages/SignAgreement';
 import Home from './pages/Home';
 import Login from './pages/Login';
+import Shop from './pages/Shop';
 import AgreementPanel from './components/AgreementPanel';
 
 // ─── Supabase ─────────────────────────────────────────────────────
@@ -3802,10 +3803,11 @@ export default function TailgatePayday() {
   // Public merchant signing page (no auth) — /sign/<token>. Handled before the app.
   const signMatch = window.location.pathname.match(/^\/sign\/(.+)$/);
   if(signMatch) return <SignAgreement token={decodeURIComponent(signMatch[1])}/>;
+  if(path==='/shop') return <Shop onHome={()=>go('/')}/>;
 
   if(authLoading) return <div style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100vh',color:'#64748b',fontSize:'14px'}}>Loading…</div>;
   if(recovery) return <ResetPasswordPage onDone={()=>setRecovery(false)} onCancel={()=>{setRecovery(false);signOut();}}/>;
-  if(!session) return path==='/login' ? <Login onHome={()=>go('/')}/> : <Home onGetStarted={()=>go('/login')}/>;
+  if(!session) return path==='/login' ? <Login onHome={()=>go('/')}/> : <Home onGetStarted={()=>go('/login')} onNavigate={go}/>;
   if(loading) return <div style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100vh',color:'#64748b',fontSize:'14px'}}>Loading…</div>;
   if(!isAdmin) return <EmployeePortal employees={employees} deals={deals} assignments={assignments} calls={calls} orgs={orgs} groups={groups} timeclock={timeclock} userEmail={userEmail} onSignOut={signOut} onUpdateCall={updateCall} onAddRecordingTake={addRecordingTake} onRequestAccess={requestAccess} onSetMyPhone={setEmployeePhone} onClockToggle={clockToggle} onAddLead={addCallerLead}
     events={events} onLogCallOpen={onLogCallOpen} onCallPlaced={onCallPlaced} onCallLogged={onCallLogged}/>;
