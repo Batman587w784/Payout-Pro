@@ -39,6 +39,7 @@ const PUBLIC_CSS = `
 .tg-fund{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .tg-fund-art{border-radius:240px 0 0 240px}
 .tg-drop{position:relative}
+@media (max-width:600px){.tg-arr{display:none !important}.tg-login-posts img:nth-child(n+2){display:none}.tg-login-posts img{width:84px !important}}
 .tg-drop>button{font:inherit;letter-spacing:inherit;color:#101f6b;background:none;border:none;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:44px}
 .tg-drop-menu{display:none;position:absolute;left:-14px;top:100%;z-index:20;min-width:220px;flex-direction:column;background:#fff;border-radius:14px;padding:8px;box-shadow:0 14px 34px rgba(16,31,107,.16);border:1px solid #e3e7ef}
 .tg-drop:hover .tg-drop-menu,.tg-drop:focus-within .tg-drop-menu,.tg-drop-menu.open{display:flex}
