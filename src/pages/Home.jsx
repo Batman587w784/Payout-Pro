@@ -12,10 +12,7 @@ const BLUE_SOFT = '#e2effb';
 const BODY = '#3d424e';
 const ON_NAVY = '#dfe6fb';
 const SKY = '#9fc2f5';
-const BUY_URL = 'https://www.tailgatecards.com';
 const FUNDRAISE_URL = 'https://www.jointailgate.com';
-// Art for the rounded panel beside "A fundraiser that pays every year" (the pass in Apple Wallet).
-const WALLET_ART = null;
 // Add the real page links when they're ready.
 const FACEBOOK_URL = '#';
 const YOUTUBE_URL = '#';
@@ -30,17 +27,22 @@ const BANNERS = [
   { bg: BLUE, image: null, eyebrow: 'Now available', eyebrowColor: '#ffffff', title: 'Season of Giving', text: 'Nationwide discounts are now available with the Tailgate Pass.', light: true, cta: 'Shop the Store', action: '/shop', ctaStyle: 'white', shadow: true, art: '/brand/season-of-giving.jpg', artFill: 'linear-gradient(180deg, #678df5 0%, #6f93f3 14%, #a8c6f0 86%, #acd1f4 100%)' },
 ];
 
+// Creator and top posts from @tailgate.usa, shown in the scrolling columns of the creator section.
+const POSTS_LEFT = ['lets-go', 'sorority', 'they-tap', 'knows-ball', 'wvu-greek', 'local-discounts', 'spring-break', 'not-work', 'top10'];
+const POSTS_RIGHT = ['seconds-not-weeks', 'new-way', 'sunglasses', 'discount-card', 'simplest-way', 'raise-20m', 'zero-risk', 'best-ways', 'top20'];
+const INSTAGRAM_URL = 'https://www.instagram.com/tailgate.usa/';
+
 const ANNOUNCEMENTS = [
   'Now accepting Tailgate Creators for 2027',
-  'Tailgate Pass: every discount nationwide for $50',
+  'Discounts nationwide with the Tailgate Pass',
   'Every pass sends money straight to the program',
 ];
 
 const STORE = [
-  { title: 'Start a Fundraiser', text: 'Sign up your team, league, chapter or school.', cta: 'Get Started', href: FUNDRAISE_URL, bg: NAVY, image: null },
-  { title: 'Apply Now', text: 'Become a Tailgate Creator. Paid content partnership plus commission.', cta: 'Apply', href: '#apply', bg: BLUE_SOFT, image: null },
-  { title: 'Visit Shop', text: 'Passes, gifts and Tailgate gear.', cta: 'Visit Shop', href: '/shop', bg: BLUE, image: null },
-  { title: 'Gift a Pass', text: 'Send a pass and support a team in their name.', cta: 'Send a Gift', href: BUY_URL, bg: BLUE_SOFT, image: null },
+  { title: 'Start a Fundraiser', text: 'Sign up your team, league, chapter or school.', cta: 'Get Started', href: FUNDRAISE_URL, bg: NAVY, image: '/brand/cards/start-fundraiser.jpg' },
+  { title: 'Apply Now', text: 'Become a Tailgate Creator. Paid content partnership plus commission.', cta: 'Apply', href: '#apply', bg: BLUE_SOFT, image: '/brand/cards/apply-creator.jpg' },
+  { title: 'Visit Shop', text: 'Tees, hoodies, hats and past drops.', cta: 'Visit Shop', href: '/shop', bg: BLUE, image: '/brand/shop/tee-navy.jpg' },
+  { title: 'Gift a Pass', text: 'Send a pass and support a team in their name.', cta: 'See the Shop', href: '/shop', bg: BLUE_SOFT, image: null },
   { title: 'Team Portal', text: 'Earnings, deals and payment history for the team.', cta: 'Log In', href: 'login', bg: '#f4f6f9', image: null },
 ];
 
@@ -191,15 +193,14 @@ export default function Home({ onGetStarted, onNavigate }) {
 
       {/* 5. Split banner with icon row */}
       <section id="fundraise" style={{ background: BLUE_SOFT, overflow: 'hidden' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(420px, 100%), 1fr))', alignItems: 'stretch' }}>
-          <div style={{ padding: '88px clamp(24px, 7vw, 110px)', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 30 }}>
+        <div className="tg-fund" style={{ display: 'grid', alignItems: 'stretch' }}>
+          <div style={{ padding: 'clamp(56px, 7vw, 88px) clamp(24px, 7vw, 110px)', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 30 }}>
             <h2 className="tg-d" style={{ margin: 0, fontSize: 'clamp(34px, 4vw, 56px)', lineHeight: 1, letterSpacing: '-0.015em', color: NAVY }}>A fundraiser that pays every year</h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: '22px 14px', maxWidth: 560 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '22px 14px', maxWidth: 480 }}>
               {[
-                ['$17.50 per Local Pass', <path key="a" d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />],
-                ['$30 per Tailgate Pass', <g key="b"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></g>],
-                ['Paid again on every renewal', <path key="c" d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4" />],
-                ['No cash to collect', <g key="d"><rect x="6" y="2" width="12" height="20" rx="3" /><path d="M10 18h4" /></g>],
+                ['Sell nationwide', <g key="a"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></g>],
+                ['Paid again on every renewal', <path key="b" d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4" />],
+                ['No cash to collect', <g key="c"><rect x="6" y="2" width="12" height="20" rx="3" /><path d="M10 18h4" /></g>],
               ].map(([t, icon]) => (
                 <div key={t} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, textAlign: 'center' }}>
                   <span style={{ width: 68, height: 68, borderRadius: '50%', border: `2px solid ${NAVY}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={NAVY} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{icon}</svg></span>
@@ -207,9 +208,11 @@ export default function Home({ onGetStarted, onNavigate }) {
                 </div>
               ))}
             </div>
-            <a className="tg-navy tg-d" href="/login" onClick={act('login')} style={pill('navy')}>Start a Fundraiser</a>
+            <a className="tg-navy tg-d" href={FUNDRAISE_URL} target="_blank" rel="noopener noreferrer" style={pill('navy')}>Start a Fundraiser</a>
           </div>
-          <div aria-hidden="true" style={{ width: '100%', minHeight: 460, background: '#c5dcf7', backgroundImage: WALLET_ART ? `url(${WALLET_ART})` : 'none', backgroundSize: 'cover', backgroundPosition: 'center', borderRadius: '240px 0 0 240px' }} />
+          <div className="tg-fund-art" style={{ backgroundColor: '#5f93d6', backgroundImage: 'url(/brand/studio-blue.jpg)', backgroundSize: 'cover', backgroundPosition: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'clamp(32px, 5vw, 56px) 24px', boxSizing: 'border-box' }}>
+            <img src="/brand/phone-app.png" alt="The Tailgate app showing discounts nationwide" style={{ height: 'clamp(340px, 36vw, 540px)', width: 'auto', maxWidth: '100%', objectFit: 'contain', filter: 'drop-shadow(0 30px 40px rgba(16,31,107,0.35))' }} />
+          </div>
         </div>
       </section>
 
@@ -234,20 +237,34 @@ export default function Home({ onGetStarted, onNavigate }) {
       </section>
 
       {/* 7. Creators and application */}
-      <section id="creators" style={{ background: NAVY, color: '#ffffff' }}>
-        <div style={{ maxWidth: 1320, margin: '0 auto', padding: '96px 32px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(380px, 100%), 1fr))', gap: 56, alignItems: 'center' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-            <span className="tg-d" style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.16em', color: SKY }}>Creator program</span>
-            <h2 className="tg-d" style={{ margin: 0, fontSize: 'clamp(34px, 4vw, 56px)', lineHeight: 1, letterSpacing: '-0.015em', color: '#ffffff' }}>Become a Tailgate Creator</h2>
-            <p style={{ margin: 0, maxWidth: 520, fontSize: 18, lineHeight: 1.6, color: ON_NAVY }}>Partner with Tailgate to share the fundraising card families actually use. We review every application personally.</p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontSize: 16 }}>
-              {['Paid content partnership plus commission', 'A path to a long term ambassador role', 'Your own login to track earnings and payouts'].map(t => <span key={t} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}><Check />{t}</span>)}
-            </div>
-            <div className="tg-d" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 18px', fontSize: 13, fontWeight: 700, letterSpacing: '0.1em', color: SKY }}>
-              <span>1. Apply</span><span>2. Get approved</span><span>3. Share</span><span>4. Get paid</span>
+      <section id="creators" style={{ position: 'relative', overflow: 'hidden', color: '#ffffff', backgroundColor: '#7f8cf3', backgroundImage: 'url(/brand/studio-purple.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
+        {[['left', POSTS_LEFT, 'up'], ['right', POSTS_RIGHT, 'down']].map(([side, posts, dir]) => (
+          <div key={side} className={`tg-post-col tg-post-${side}`}>
+            <div className={`tg-post-track tg-${dir}`}>
+              {[...posts, ...posts].map((n, i) => (
+                <a key={n + i} href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" tabIndex={i < posts.length ? 0 : -1} aria-hidden={i >= posts.length} className="tg-post">
+                  <img src={`/brand/posts/${n}.jpg`} alt={i < posts.length ? 'Tailgate creator post on Instagram' : ''} loading="lazy" />
+                </a>
+              ))}
             </div>
           </div>
-          <form id="apply" onSubmit={submitApp} style={{ background: '#ffffff', borderRadius: 20, padding: 'clamp(22px, 3vw, 36px)', display: 'flex', flexDirection: 'column', gap: 16, color: '#1a1d24' }}>
+        ))}
+        <div style={{ position: 'relative', zIndex: 1, maxWidth: 560, margin: '0 auto', padding: 'clamp(64px, 8vw, 104px) 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 22, textShadow: '0 2px 12px rgba(40,30,120,0.25)' }}>
+          <span className="tg-d" style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.16em', color: '#ffffff' }}>Creator program</span>
+          <h2 className="tg-d" style={{ margin: 0, fontSize: 'clamp(34px, 4.4vw, 60px)', lineHeight: 1, letterSpacing: '-0.015em', color: '#ffffff' }}>Become a Tailgate Creator</h2>
+          <p style={{ margin: 0, fontSize: 18, lineHeight: 1.6, color: '#ffffff' }}>Partner with Tailgate to share the fundraising card families actually use. We review every application personally.</p>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 12, fontSize: 16, fontWeight: 500 }}>
+            {['Paid content partnership plus commission', 'A path to a long term ambassador role', 'Your own login to track earnings and payouts'].map(t => <span key={t} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', textAlign: 'left' }}><Check color="#ffffff" />{t}</span>)}
+          </div>
+          <div className="tg-d" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px 18px', fontSize: 13, fontWeight: 700, letterSpacing: '0.1em', color: '#ffffff' }}>
+            <span>1. Apply</span><span>2. Get approved</span><span>3. Share</span><span>4. Get paid</span>
+          </div>
+          <div className="tg-post-strip" aria-hidden="true">
+            <div className="tg-strip-track">
+              {[...POSTS_LEFT, ...POSTS_RIGHT, ...POSTS_LEFT, ...POSTS_RIGHT].map((n, i) => <img key={n + i} src={`/brand/posts/${n}.jpg`} alt="" loading="lazy" />)}
+            </div>
+          </div>
+          <form id="apply" onSubmit={submitApp} style={{ width: '100%', boxSizing: 'border-box', textShadow: 'none', textAlign: 'left', background: '#ffffff', borderRadius: 20, padding: 'clamp(22px, 3vw, 36px)', display: 'flex', flexDirection: 'column', gap: 16, color: '#1a1d24', boxShadow: '0 24px 60px rgba(40,30,120,0.25)' }}>
             <h3 className="tg-d" style={{ margin: '0 0 2px', fontSize: 22, letterSpacing: 0, color: NAVY }}>Apply now</h3>
             {appState.done ? (
               <div role="status" style={{ background: BLUE_SOFT, color: BLUE_DEEP, borderRadius: 12, padding: '18px 16px', fontSize: 15, lineHeight: 1.5 }}><strong>Thanks, we got it.</strong> We review every application personally and will email you if it's a fit.</div>
@@ -278,9 +295,9 @@ export default function Home({ onGetStarted, onNavigate }) {
             </div>
           </div>
           <div style={{ padding: '88px clamp(24px, 6vw, 96px)', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', gap: 22 }}>
-            <h2 className="tg-d" style={{ margin: 0, fontSize: 'clamp(30px, 3.4vw, 46px)', lineHeight: 1.04, letterSpacing: '-0.015em', color: NAVY }}>Built in Bridgeport, West Virginia</h2>
-            <p style={{ margin: 0, maxWidth: 560, fontSize: 17, lineHeight: 1.65, color: '#26355f' }}>Tailgate began while Sean was photographing high school sports across West Virginia. Coaches and boosters needed a simpler way to raise money, so he built one: a discount card local businesses welcome, supporters use, and programs earn from.</p>
-            <p style={{ margin: 0, maxWidth: 560, fontSize: 17, lineHeight: 1.65, color: '#26355f' }}>In 2024 he left WVU to build Tailgate full time. Today the card lives in Apple Wallet, renews every year, and supports teams, chapters and nonprofits across the country.</p>
+            <h2 className="tg-d" style={{ margin: 0, fontSize: 'clamp(30px, 3.4vw, 46px)', lineHeight: 1.04, letterSpacing: '-0.015em', color: NAVY }}>Built for nonprofits</h2>
+            <p style={{ margin: 0, maxWidth: 520, fontSize: 17, lineHeight: 1.65, color: '#26355f' }}>Founder Sean Huffman worked with coaches and boosters for years and saw schools struggling to raise the money their programs need.</p>
+            <p style={{ margin: 0, maxWidth: 520, fontSize: 17, lineHeight: 1.65, color: '#26355f' }}>So we built Tailgate to make fundraising easier: one digital card supporters actually want, and money that goes straight to the program every year.</p>
             <a className="tg-navy tg-d" href="#story" style={{ ...pill('navy'), alignSelf: 'center' }}>Our Story</a>
           </div>
         </div>
@@ -323,7 +340,7 @@ export default function Home({ onGetStarted, onNavigate }) {
             <div style={{ display: 'flex', flexDirection: 'column', borderTop: '1px solid #c9d3f2' }}>
               {[
                 ['Creators', [['Become a Creator', '#creators'], ['Apply Now', '#apply'], ['Creator Login', 'login']]],
-                ['Store', [['Visit Shop', '/shop'], ['Gift a Pass', BUY_URL]]],
+                ['Store', [['Visit Shop', '/shop']]],
                 ['Company', [['Our Story', '#story'], ['Start a Fundraiser', '#fundraise'], ['Team Login', 'login']]],
                 ['Support', [['FAQ', '#'], ['Contact', 'mailto:shuffman@tailgateofficial.com'], ['Privacy', '#'], ['Terms', '#']]],
               ].map(([t, links]) => (
@@ -336,7 +353,7 @@ export default function Home({ onGetStarted, onNavigate }) {
               ))}
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
-              <div style={{ fontSize: 13, lineHeight: 1.5, color: '#c9d3f2' }}>© 2026 Tailgate Systems Inc.<br />Bridgeport, West Virginia<br />tailgateofficial.com</div>
+              <div style={{ fontSize: 13, lineHeight: 1.5, color: '#c9d3f2' }}>© 2026 Tailgate Systems Inc.<br />tailgateofficial.com</div>
               <img src="/brand/tailgate-wordmark-white.png" alt="Tailgate" style={{ height: 40, width: 'auto' }} />
             </div>
           </div>

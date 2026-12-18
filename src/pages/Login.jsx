@@ -144,7 +144,7 @@ export default function Login({ onHome }) {
 
       <footer style={{ background: NAVY, color: '#c9d3f2' }}>
         <div style={{ maxWidth: 1200, margin: '0 auto', padding: '28px 24px', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 16, fontSize: 13 }}>
-          <span>© 2026 Tailgate Systems Inc. · Bridgeport, West Virginia</span>
+          <span>© 2026 Tailgate Systems Inc.</span>
           <img src="/brand/tailgate-wordmark-white.png" alt="Tailgate" style={{ height: 32, width: 'auto' }} />
         </div>
       </footer>
