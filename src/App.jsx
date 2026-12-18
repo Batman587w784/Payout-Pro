@@ -12,6 +12,7 @@ import SignAgreement from './pages/SignAgreement';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Shop from './pages/Shop';
+import About from './pages/About';
 import AgreementPanel from './components/AgreementPanel';
 
 // ─── Supabase ─────────────────────────────────────────────────────
@@ -3591,7 +3592,7 @@ export default function TailgatePayday() {
   // Public routes: "/" is the homepage, "/login" is sign in / create account.
   const [path,setPath]=useState(()=>window.location.pathname);
   useEffect(()=>{ const onPop=()=>setPath(window.location.pathname); window.addEventListener('popstate',onPop); return ()=>window.removeEventListener('popstate',onPop); },[]);
-  const go=to=>{ if(window.location.pathname!==to) window.history.pushState({},'',to); setPath(to); window.scrollTo(0,0); };
+  const go=to=>{ const [p,h]=to.split('#'); if(window.location.pathname+window.location.hash!==to) window.history.pushState({},'',to); setPath(p); if(h) setTimeout(()=>document.getElementById(h)?.scrollIntoView(),60); else window.scrollTo(0,0); };
 
   // Auth
   useEffect(()=>{
@@ -3804,6 +3805,7 @@ export default function TailgatePayday() {
   const signMatch = window.location.pathname.match(/^\/sign\/(.+)$/);
   if(signMatch) return <SignAgreement token={decodeURIComponent(signMatch[1])}/>;
   if(path==='/shop') return <Shop onHome={()=>go('/')}/>;
+  if(path==='/about') return <About onHome={()=>go('/')}/>;
 
   if(authLoading) return <div style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100vh',color:'#64748b',fontSize:'14px'}}>Loading…</div>;
   if(recovery) return <ResetPasswordPage onDone={()=>setRecovery(false)} onCancel={()=>{setRecovery(false);signOut();}}/>;
