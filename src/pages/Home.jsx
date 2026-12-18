@@ -29,10 +29,10 @@ const BANNERS = [
 // Reels and top posts from @tailgate.usa creators, shown in the moving columns of the creator banner.
 const REEL_COLUMNS = [
   ['sorority', 'they-tap', 'local-discounts', 'not-work'],
-  ['seconds-not-weeks', 'lets-go', 'new-way', 'raise-20m'],
-  ['knows-ball', 'simplest-way', 'sunglasses', 'zero-risk'],
+  ['south-carolina', 'seconds-not-weeks', 'lets-go', 'new-way'],
+  ['knows-ball', 'simplest-way', 'sunglasses', 'raise-20m'],
 ];
-const APP_URL = 'https://www.tailgatecards.com';
+const APP_STORE_URL = 'https://apps.apple.com/us/app/tailgate-cards/id6799818521';
 
 const ANNOUNCEMENTS = [
   'Now accepting Tailgate Creators for 2027',
@@ -42,10 +42,10 @@ const ANNOUNCEMENTS = [
 
 const STORE = [
   { title: 'Apply Now', text: 'Become a Tailgate Creator. Paid content partnership plus commission.', cta: 'Apply', href: '#apply', bg: BLUE_SOFT, image: '/brand/cards/apply-creator.jpg' },
-  { title: 'Visit Shop', text: 'Tees, hoodies, hats and past drops.', cta: 'Visit Shop', href: '/shop', bg: BLUE, image: '/brand/shop/tee-navy.jpg' },
-  { title: 'Team Portal', text: 'Earnings, deals and payment history for the team.', cta: 'Log In', href: 'login', bg: '#f4f6f9', image: '/brand/cards/team-portal.jpg' },
+  { title: 'Visit Shop', text: 'Tees, hoodies, hats and past drops.', cta: 'Visit Shop', href: '/shop', bg: BLUE, image: '/brand/cards/shop-stack.jpg' },
+  { title: 'Team Portal', text: 'For the Tailgate team. Log in to your calls, earnings and payouts.', cta: 'Team Log In', href: 'login', bg: '#f4f6f9', image: '/brand/cards/team-portal.jpg' },
   { title: 'Gift a Pass', text: 'Send a pass and support a team in their name.', cta: 'Gift a Pass', href: FUNDRAISE_URL, bg: BLUE_SOFT, image: '/brand/cards/gift-a-pass.jpg' },
-  { title: 'Start a Fundraiser', text: 'Sign up your team, league, chapter or school in the Tailgate app.', cta: 'Get Started', href: APP_URL, bg: NAVY, image: '/brand/cards/start-fundraiser.jpg' },
+  { title: 'Start a Fundraiser', text: 'Download the Tailgate Cards app and start your fundraiser.', cta: 'Download the App', href: APP_STORE_URL, bg: NAVY, image: '/brand/cards/app-download.jpg' },
 ];
 
 const pill = (kind) => ({
@@ -80,6 +80,7 @@ export default function Home({ onGetStarted, onNavigate }) {
   const [app, setApp] = useState({ name: '', email: '', handles: '', audience: 'Youth sports parents', why: '' });
   const [appState, setAppState] = useState({ busy: false, done: false, error: '' });
   const [news, setNews] = useState('');
+  const [aboutOpen, setAboutOpen] = useState(false);
   const [newsState, setNewsState] = useState({ busy: false, done: false, error: '' });
 
   const act = (target) => (e) => {
@@ -129,8 +130,14 @@ export default function Home({ onGetStarted, onNavigate }) {
         <nav className="tg-nav tg-head" aria-label="Main" style={{ maxWidth: 1320, margin: '0 auto', padding: '14px 32px', display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: '12px 24px' }}>
           <div className="tg-d" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 30px', fontSize: 13, fontWeight: 700, letterSpacing: '0.08em' }}>
             <a href="#creators">Become a Creator</a>
+            <div className="tg-drop">
+              <button type="button" className="tg-d" aria-haspopup="true" aria-expanded={aboutOpen} onClick={() => setAboutOpen(o => !o)}>About <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg></button>
+              <div className={`tg-drop-menu${aboutOpen ? ' open' : ''}`}>
+                <a href="/about#careers" onClick={act('/about#careers')}>Apply for a Position</a>
+                <a href="/about#story" onClick={act('/about#story')}>Our Story</a>
+              </div>
+            </div>
             <a href="/shop" onClick={act('/shop')}>Store</a>
-            <a href="#apply">Apply Now</a>
           </div>
           <a href="/" aria-label="Tailgate Official home" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}><img src="/brand/tailgate-wordmark-navy.png" alt="Tailgate" style={{ height: 46, width: 'auto', display: 'block' }} /></a>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }}>
@@ -229,7 +236,7 @@ export default function Home({ onGetStarted, onNavigate }) {
                 </div>
               ))}
             </div>
-            <a className="tg-navy tg-d" href={APP_URL} target="_blank" rel="noopener noreferrer" style={pill('navy')}>Start a Fundraiser</a>
+            <a className="tg-navy tg-d" href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" style={pill('navy')}>Start a Fundraiser</a>
           </div>
           <div className="tg-fund-art" style={{ backgroundColor: '#5f93d6', backgroundImage: 'url(/brand/studio-blue.jpg)', backgroundSize: 'cover', backgroundPosition: 'center', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: 'clamp(40px, 5vw, 64px) 24px 0', boxSizing: 'border-box', overflow: 'hidden' }}>
             <img src="/brand/phone-dashboard-top.webp" alt="A seller's Tailgate dashboard showing money raised and the team board" style={{ display: 'block', width: 'clamp(300px, 32vw, 470px)', maxWidth: '100%', height: 'auto' }} />
@@ -253,24 +260,6 @@ export default function Home({ onGetStarted, onNavigate }) {
                 <div className="tg-d" style={{ padding: '22px 12px', textAlign: 'center', fontSize: 16, letterSpacing: '0.04em', color: NAVY }}>{t}</div>
               </a>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 6b. South Carolina campus competition */}
-      <section id="campus" style={{ background: BLUE_SOFT }}>
-        <div className="tg-campus" style={{ maxWidth: 1120, margin: '0 auto', padding: 'clamp(64px, 8vw, 96px) 32px', display: 'grid', alignItems: 'center', gap: 'clamp(32px, 6vw, 80px)' }}>
-          <a href="https://www.instagram.com/tailgate.usa/" target="_blank" rel="noopener noreferrer" style={{ justifySelf: 'center', display: 'block', width: 'min(100%, 340px)', borderRadius: 20, overflow: 'hidden', boxShadow: '0 24px 60px rgba(16,31,107,0.25)' }}>
-            <img src="/brand/posts/spring-break.jpg" alt="Tailgate post: win a free spring break trip, the top fundraising chapter wins" style={{ display: 'block', width: '100%', aspectRatio: '3 / 4', objectFit: 'cover' }} />
-          </a>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-            <span className="tg-d" style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.16em', color: BLUE_DEEP }}>University of South Carolina</span>
-            <h2 className="tg-d" style={{ margin: 0, fontSize: 'clamp(34px, 4vw, 56px)', lineHeight: 1, letterSpacing: '-0.015em', color: NAVY }}>Want to be a part of it?</h2>
-            <p style={{ margin: 0, maxWidth: 520, fontSize: 18, lineHeight: 1.6, color: '#26355f' }}>Chapters at South Carolina are going head to head with Tailgate, and the top fundraising chapter wins a free spring break trip. Bring the same competition to your campus, league or school.</p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-              <a className="tg-navy tg-d" href={APP_URL} target="_blank" rel="noopener noreferrer" style={pill('navy')}>Start a Fundraiser</a>
-              <a className="tg-d" href="#apply" style={{ ...pill('white'), border: `2px solid ${NAVY}` }}>Become a Creator</a>
-            </div>
           </div>
         </div>
       </section>
@@ -323,7 +312,7 @@ export default function Home({ onGetStarted, onNavigate }) {
             <h2 className="tg-d" style={{ margin: 0, fontSize: 'clamp(30px, 3.4vw, 46px)', lineHeight: 1.04, letterSpacing: '-0.015em', color: NAVY }}>Built for nonprofits</h2>
             <p style={{ margin: 0, maxWidth: 520, fontSize: 17, lineHeight: 1.65, color: '#26355f' }}>Founder Sean Huffman worked with coaches and boosters for years and saw schools struggling to raise the money their programs need.</p>
             <p style={{ margin: 0, maxWidth: 520, fontSize: 17, lineHeight: 1.65, color: '#26355f' }}>So we built Tailgate to make fundraising easier: one digital card supporters actually want, and money that goes straight to the program every year.</p>
-            <a className="tg-navy tg-d" href="#story" style={{ ...pill('navy'), alignSelf: 'center' }}>Our Story</a>
+            <a className="tg-navy tg-d" href="/about#story" onClick={act('/about#story')} style={{ ...pill('navy'), alignSelf: 'center' }}>Our Story</a>
           </div>
         </div>
       </section>
@@ -366,7 +355,7 @@ export default function Home({ onGetStarted, onNavigate }) {
               {[
                 ['Creators', [['Become a Creator', '#creators'], ['Apply Now', '#apply'], ['Creator Login', 'login']]],
                 ['Store', [['Visit Shop', '/shop']]],
-                ['Company', [['Our Story', '#story'], ['Start a Fundraiser', '#fundraise'], ['Team Login', 'login']]],
+                ['About', [['Our Story', '/about#story'], ['Apply for a Position', '/about#careers'], ['Start a Fundraiser', APP_STORE_URL], ['Team Login', 'login']]],
                 ['Support', [['FAQ', '#'], ['Contact', 'mailto:shuffman@tailgateofficial.com'], ['Privacy', '#'], ['Terms', '#']]],
               ].map(([t, links]) => (
                 <details key={t} style={{ borderBottom: '1px solid #c9d3f2' }}>
