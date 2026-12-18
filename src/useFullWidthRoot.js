@@ -36,6 +36,9 @@ const PUBLIC_CSS = `
 .tgo button:focus-visible,.tgo a:focus-visible,.tgo input:focus-visible,.tgo select:focus-visible,.tgo textarea:focus-visible{outline:3px solid #1b75eb;outline-offset:2px}
 @media (prefers-reduced-motion: reduce){.tg-track,.tg-in{animation:none}}
 .tg-story{grid-template-columns:minmax(0,560px) minmax(0,1fr)}
+.tg-art{background-size:cover,100% 100%;background-position:center,center;background-repeat:no-repeat}
+.tg-art-fade{display:none}
+@media (max-width:860px){.tg-art{background-size:auto 72%,100% 100%;background-position:14% center,center}.tg-art-fade{display:block;position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#6f93f3 0,#6f93f3 14.5%,rgba(111,147,243,0) 22%,rgba(168,198,240,0) 78%,#a8c6f0 85.5%,#a8c6f0 100%)}}
 @media (max-width:860px){.tg-story{grid-template-columns:1fr}.tg-tag{top:auto !important;bottom:20px}.tg-head{grid-template-columns:1fr !important;justify-items:center}.tg-head>div{justify-content:center !important}.tg-arrow{display:none !important}}
 `;
 
