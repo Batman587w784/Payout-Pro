@@ -37,25 +37,19 @@ const PUBLIC_CSS = `
 @media (prefers-reduced-motion: reduce){.tg-track,.tg-in{animation:none}}
 .tg-story{grid-template-columns:minmax(0,560px) minmax(0,1fr)}
 .tg-fund{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.tg-fund-art{border-radius:240px 0 0 240px}
-.tg-post-col{position:absolute;top:0;bottom:0;z-index:0;width:clamp(170px,16vw,230px);overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 88%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 88%,transparent 100%)}
-.tg-post-left{left:max(24px,calc(50% - 620px))}
-.tg-post-right{right:max(24px,calc(50% - 620px))}
-.tg-post-track{display:flex;flex-direction:column;animation:tgUp 55s linear infinite}
-.tg-down{animation-name:tgDown}
-.tg-post-col:hover .tg-post-track{animation-play-state:paused}
-.tg-post{display:block;margin-bottom:16px;border-radius:16px;overflow:hidden;box-shadow:0 14px 34px rgba(40,30,120,.28);transition:transform .25s ease}
-.tg-post:hover{transform:scale(1.04)}
-.tg-post img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
-.tg-post-strip{display:none;width:100vw;margin:4px calc(50% - 50vw);overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
-.tg-strip-track{display:flex;width:max-content;animation:tgLeft 70s linear infinite}
-.tg-strip-track img{width:120px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;margin-right:12px;box-shadow:0 10px 24px rgba(40,30,120,.25)}
+.tg-reels{position:relative;min-height:max(440px,36vw);background:#7f8cf3 url(/brand/studio-purple.jpg) center/cover;overflow:hidden}
+.tg-reel-row{position:absolute;inset:0;display:flex;justify-content:center;gap:16px;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%)}
+.tg-reel-col{flex:none;width:clamp(130px,13vw,200px);overflow:hidden}
+.tg-reel-col:nth-child(even){margin-top:-60px}
+.tg-reel-track{display:flex;flex-direction:column;animation:tgUp 50s linear infinite}
+.tg-reel-track img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:16px;margin-bottom:16px;box-shadow:0 14px 34px rgba(40,30,120,.3)}
+.tg-reels:hover .tg-reel-track{animation-play-state:paused}
+.tg-reel-cta{position:absolute;z-index:1;left:50%;bottom:58px;transform:translateX(-50%);white-space:nowrap;font-size:15px;font-weight:800;letter-spacing:.06em;padding:18px 34px;border-radius:999px;background:#fff;color:#101f6b;text-decoration:none;box-shadow:0 12px 30px rgba(40,30,120,.35)}
 @keyframes tgUp{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 @keyframes tgDown{from{transform:translateY(-50%)}to{transform:translateY(0)}}
-@keyframes tgLeft{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){.tg-post-track,.tg-strip-track{animation:none}}
-@media (max-width:1100px){.tg-post-col{display:none}.tg-post-strip{display:block}}
-@media (max-width:860px){.tg-fund{grid-template-columns:1fr}.tg-fund-art{border-radius:40px 40px 0 0;margin:0 16px}}
+.tg-down{animation-name:tgDown}
+@media (prefers-reduced-motion:reduce){.tg-reel-track{animation:none}}
+@media (max-width:860px){.tg-fund{grid-template-columns:1fr}.tg-reel-cta{font-size:13px;padding:15px 24px;bottom:52px}}
 .tg-art{background-size:cover,100% 100%;background-position:center,center;background-repeat:no-repeat}
 .tg-art-fade{display:none}
 @media (max-width:860px){.tg-art{background-size:auto 100%,100% 100%;background-position:12% center,center}.tg-art-fade{display:none;position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#6f93f3 0,#6f93f3 14.5%,rgba(111,147,243,0) 22%,rgba(168,198,240,0) 78%,#a8c6f0 85.5%,#a8c6f0 100%)}}
