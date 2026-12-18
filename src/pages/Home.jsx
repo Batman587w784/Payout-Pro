@@ -39,7 +39,7 @@ const ANNOUNCEMENTS = [
 ];
 
 const STORE = [
-  { title: 'Start a Fundraiser', text: 'Sign up your team, league, chapter or school.', cta: 'Get Started', href: FUNDRAISE_URL, bg: NAVY, image: '/brand/cards/start-fundraiser.jpg' },
+  { title: 'Start a Fundraiser', text: 'Sign up your team, league, chapter or school.', cta: 'Get Started', href: FUNDRAISE_URL, bg: '#f4f6fb', image: '/brand/cards/start-fundraiser-app.jpg', pos: 'center 18%' },
   { title: 'Apply Now', text: 'Become a Tailgate Creator. Paid content partnership plus commission.', cta: 'Apply', href: '#apply', bg: BLUE_SOFT, image: '/brand/cards/apply-creator.jpg' },
   { title: 'Visit Shop', text: 'Tees, hoodies, hats and past drops.', cta: 'Visit Shop', href: '/shop', bg: BLUE, image: '/brand/shop/tee-navy.jpg' },
   { title: 'Gift a Pass', text: 'Send a pass and support a team in their name.', cta: 'See the Shop', href: '/shop', bg: BLUE_SOFT, image: null },
@@ -181,7 +181,7 @@ export default function Home({ onGetStarted, onNavigate }) {
           <div id="tg-row" className="tg-row" style={{ display: 'flex', gap: 20, overflowX: 'auto', scrollSnapType: 'x mandatory', paddingBottom: 4 }}>
             {STORE.map(c => (
               <div key={c.title} className="tg-card" style={{ flex: '0 0 272px', scrollSnapAlign: 'start', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div className="tg-tile" style={{ width: '100%', aspectRatio: '1 / 1', background: c.bg, backgroundImage: c.image ? `url(${c.image})` : 'none', backgroundSize: 'cover', backgroundPosition: 'center', borderRadius: 16 }} />
+                <div className="tg-tile" style={{ width: '100%', aspectRatio: '1 / 1', background: c.bg, backgroundImage: c.image ? `url(${c.image})` : 'none', backgroundSize: 'cover', backgroundPosition: c.pos || 'center', borderRadius: 16 }} />
                 <div className="tg-d" style={{ marginTop: 6, fontSize: 17, letterSpacing: '0.01em', color: NAVY }}>{c.title}</div>
                 <div style={{ fontSize: 15, lineHeight: 1.5, color: BODY, minHeight: 46, flex: '1 1 auto' }}>{c.price && <strong style={{ color: NAVY }}>{c.price} </strong>}{c.text}</div>
                 <a className="tg-navy tg-d" href={href(c.href)} onClick={act(c.href)} {...ext(c.href)} style={{ marginTop: 4, textAlign: 'center', fontSize: 13, fontWeight: 700, letterSpacing: '0.08em', padding: 15, background: NAVY, color: '#ffffff', borderRadius: 999, textDecoration: 'none' }}>{c.cta}</a>
@@ -210,8 +210,8 @@ export default function Home({ onGetStarted, onNavigate }) {
             </div>
             <a className="tg-navy tg-d" href={FUNDRAISE_URL} target="_blank" rel="noopener noreferrer" style={pill('navy')}>Start a Fundraiser</a>
           </div>
-          <div className="tg-fund-art" style={{ backgroundColor: '#5f93d6', backgroundImage: 'url(/brand/studio-blue.jpg)', backgroundSize: 'cover', backgroundPosition: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'clamp(32px, 5vw, 56px) 24px', boxSizing: 'border-box' }}>
-            <img src="/brand/phone-app.png" alt="The Tailgate app showing discounts nationwide" style={{ height: 'clamp(340px, 36vw, 540px)', width: 'auto', maxWidth: '100%', objectFit: 'contain', filter: 'drop-shadow(0 30px 40px rgba(16,31,107,0.35))' }} />
+          <div className="tg-fund-art" style={{ backgroundColor: '#5f93d6', backgroundImage: 'url(/brand/studio-blue.jpg)', backgroundSize: 'cover', backgroundPosition: 'center', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: 'clamp(40px, 5vw, 64px) 24px 0', boxSizing: 'border-box', overflow: 'hidden' }}>
+            <img src="/brand/phone-app-top.webp" alt="The Tailgate app showing discounts nationwide" style={{ display: 'block', width: 'clamp(300px, 34vw, 500px)', maxWidth: '100%', height: 'auto', filter: 'drop-shadow(0 30px 40px rgba(16,31,107,0.35))' }} />
           </div>
         </div>
       </section>
