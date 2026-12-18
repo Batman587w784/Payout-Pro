@@ -22,15 +22,14 @@ const YOUTUBE_URL = '#';
 // has its words in it sets `art` instead: the whole banner becomes one link and the
 // words below are kept only for screen readers.
 const BANNERS = [
-  { bg: NAVY, image: null, eyebrow: 'Tailgate Official', eyebrowColor: SKY, title: 'The official home of Tailgate', text: 'Fundraising passes, the creator program and the team portal, all in one place.', light: true, cta: 'Get Started', action: 'login', ctaStyle: 'white', h: 'h1' },
-  { bg: BLUE_SOFT, image: null, eyebrow: 'Creator program', eyebrowColor: BLUE_DEEP, title: 'Become a Tailgate Creator', text: 'A paid content partnership plus commission, with your own payout dashboard.', light: false, cta: 'Apply Now', action: '#apply', ctaStyle: 'navy' },
+  { reels: true, eyebrow: 'Creator program', title: 'Become a Tailgate Creator', text: 'Reels and top posts from Tailgate creators.', cta: 'Become a Tailgate Creator', action: '#apply' },
   { bg: BLUE, image: null, eyebrow: 'Now available', eyebrowColor: '#ffffff', title: 'Season of Giving', text: 'Nationwide discounts are now available with the Tailgate Pass.', light: true, cta: 'Shop the Store', action: '/shop', ctaStyle: 'white', shadow: true, art: '/brand/season-of-giving.jpg', artFill: 'linear-gradient(180deg, #678df5 0%, #6f93f3 14%, #a8c6f0 86%, #acd1f4 100%)' },
 ];
 
-// Creator and top posts from @tailgate.usa, shown in the scrolling columns of the creator section.
-const POSTS_LEFT = ['lets-go', 'sorority', 'they-tap', 'knows-ball', 'wvu-greek', 'local-discounts', 'spring-break', 'not-work', 'top10'];
-const POSTS_RIGHT = ['seconds-not-weeks', 'new-way', 'sunglasses', 'discount-card', 'simplest-way', 'raise-20m', 'zero-risk', 'best-ways', 'top20'];
-const INSTAGRAM_URL = 'https://www.instagram.com/tailgate.usa/';
+// Reels and top posts from @tailgate.usa creators, shown in the moving columns of the creator banner.
+const POSTS = ['lets-go', 'seconds-not-weeks', 'sorority', 'new-way', 'they-tap', 'sunglasses', 'knows-ball', 'discount-card', 'wvu-greek', 'simplest-way', 'local-discounts', 'raise-20m', 'spring-break', 'zero-risk', 'not-work', 'best-ways', 'top10', 'top20'];
+const REEL_COLUMNS = Array.from({ length: 8 }, (_, c) => Array.from({ length: 6 }, (_, k) => POSTS[(c * 6 + k) % POSTS.length]));
+const APP_URL = 'https://www.tailgatecards.com';
 
 const ANNOUNCEMENTS = [
   'Now accepting Tailgate Creators for 2027',
@@ -39,11 +38,11 @@ const ANNOUNCEMENTS = [
 ];
 
 const STORE = [
-  { title: 'Start a Fundraiser', text: 'Sign up your team, league, chapter or school.', cta: 'Get Started', href: FUNDRAISE_URL, bg: '#f4f6fb', image: '/brand/cards/start-fundraiser-app.jpg', pos: 'center 18%' },
+  { title: 'Start a Fundraiser', text: 'Sign up your team, league, chapter or school in the Tailgate app.', cta: 'Get Started', href: APP_URL, bg: NAVY, image: '/brand/cards/start-fundraiser.jpg' },
   { title: 'Apply Now', text: 'Become a Tailgate Creator. Paid content partnership plus commission.', cta: 'Apply', href: '#apply', bg: BLUE_SOFT, image: '/brand/cards/apply-creator.jpg' },
   { title: 'Visit Shop', text: 'Tees, hoodies, hats and past drops.', cta: 'Visit Shop', href: '/shop', bg: BLUE, image: '/brand/shop/tee-navy.jpg' },
-  { title: 'Gift a Pass', text: 'Send a pass and support a team in their name.', cta: 'See the Shop', href: '/shop', bg: BLUE_SOFT, image: null },
-  { title: 'Team Portal', text: 'Earnings, deals and payment history for the team.', cta: 'Log In', href: 'login', bg: '#f4f6f9', image: null },
+  { title: 'Gift a Pass', text: 'Send a pass and support a team in their name.', cta: 'Gift a Pass', href: FUNDRAISE_URL, bg: BLUE_SOFT, image: '/brand/cards/gift-a-pass.jpg' },
+  { title: 'Team Portal', text: 'Earnings, deals and payment history for the team.', cta: 'Log In', href: 'login', bg: '#f4f6f9', image: '/brand/cards/team-portal.jpg' },
 ];
 
 const pill = (kind) => ({
@@ -139,9 +138,24 @@ export default function Home({ onGetStarted, onNavigate }) {
         </nav>
       </header>
 
-      {/* 3. Hero slider: three banners */}
+      {/* 3. Hero slider: creator reels, Season of Giving */}
       <section id="top" aria-roledescription="carousel" aria-label="Featured" style={{ position: 'relative', overflow: 'hidden' }}>
-        {B.art ? (
+        <h1 style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', margin: 0 }}>Tailgate Official</h1>
+        {B.reels ? (
+          <div key={s} className="tg-in tg-reels">
+            <div className="tg-reel-row" aria-hidden="true">
+              {REEL_COLUMNS.map((col, c) => (
+                <div key={c} className="tg-reel-col">
+                  <div className={`tg-reel-track ${c % 2 ? 'tg-down' : ''}`} style={{ animationDuration: `${46 + (c % 3) * 9}s` }}>
+                    {[...col, ...col].map((n, i) => <img key={n + i} src={`/brand/posts/${n}.jpg`} alt="" loading={i < 3 ? 'eager' : 'lazy'} />)}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>{B.title}. {B.text}</span>
+            <a className="tg-white tg-d tg-reel-cta" href={B.action}>{B.cta}</a>
+          </div>
+        ) : B.art ? (
           <a key={s} className="tg-in tg-art" href={href(B.action)} onClick={act(B.action)} style={{ position: 'relative', minHeight: 'max(440px, 36vw)', display: 'block', backgroundColor: '#9fc0f2', backgroundImage: `url(${B.art}), ${B.artFill}`, textDecoration: 'none' }}>
             <span className="tg-art-fade" aria-hidden="true" />
             <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>{B.eyebrow}: {B.title}. {B.text} {B.cta}</span>
@@ -181,7 +195,7 @@ export default function Home({ onGetStarted, onNavigate }) {
           <div id="tg-row" className="tg-row" style={{ display: 'flex', gap: 20, overflowX: 'auto', scrollSnapType: 'x mandatory', paddingBottom: 4 }}>
             {STORE.map(c => (
               <div key={c.title} className="tg-card" style={{ flex: '0 0 272px', scrollSnapAlign: 'start', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div className="tg-tile" style={{ width: '100%', aspectRatio: '1 / 1', background: c.bg, backgroundImage: c.image ? `url(${c.image})` : 'none', backgroundSize: 'cover', backgroundPosition: c.pos || 'center', borderRadius: 16 }} />
+                <div className="tg-tile" style={{ width: '100%', aspectRatio: '1 / 1', background: c.bg, backgroundImage: c.image ? `url(${c.image})` : 'none', backgroundSize: 'cover', backgroundPosition: 'center', borderRadius: 16 }} />
                 <div className="tg-d" style={{ marginTop: 6, fontSize: 17, letterSpacing: '0.01em', color: NAVY }}>{c.title}</div>
                 <div style={{ fontSize: 15, lineHeight: 1.5, color: BODY, minHeight: 46, flex: '1 1 auto' }}>{c.price && <strong style={{ color: NAVY }}>{c.price} </strong>}{c.text}</div>
                 <a className="tg-navy tg-d" href={href(c.href)} onClick={act(c.href)} {...ext(c.href)} style={{ marginTop: 4, textAlign: 'center', fontSize: 13, fontWeight: 700, letterSpacing: '0.08em', padding: 15, background: NAVY, color: '#ffffff', borderRadius: 999, textDecoration: 'none' }}>{c.cta}</a>
@@ -208,10 +222,10 @@ export default function Home({ onGetStarted, onNavigate }) {
                 </div>
               ))}
             </div>
-            <a className="tg-navy tg-d" href={FUNDRAISE_URL} target="_blank" rel="noopener noreferrer" style={pill('navy')}>Start a Fundraiser</a>
+            <a className="tg-navy tg-d" href={APP_URL} target="_blank" rel="noopener noreferrer" style={pill('navy')}>Start a Fundraiser</a>
           </div>
-          <div className="tg-fund-art" style={{ backgroundColor: '#5f93d6', backgroundImage: 'url(/brand/studio-blue.jpg)', backgroundSize: 'cover', backgroundPosition: 'center', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: 'clamp(40px, 5vw, 64px) 24px 0', boxSizing: 'border-box', overflow: 'hidden' }}>
-            <img src="/brand/phone-app-top.webp" alt="The Tailgate app showing discounts nationwide" style={{ display: 'block', width: 'clamp(300px, 34vw, 500px)', maxWidth: '100%', height: 'auto', filter: 'drop-shadow(0 30px 40px rgba(16,31,107,0.35))' }} />
+          <div className="tg-fund-art" style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: 'clamp(40px, 5vw, 64px) 24px 0', boxSizing: 'border-box', overflow: 'hidden' }}>
+            <img src="/brand/phone-dashboard-top.webp" alt="A seller's Tailgate dashboard showing money raised and the team board" style={{ display: 'block', width: 'clamp(300px, 34vw, 500px)', maxWidth: '100%', height: 'auto' }} />
           </div>
         </div>
       </section>
@@ -237,34 +251,20 @@ export default function Home({ onGetStarted, onNavigate }) {
       </section>
 
       {/* 7. Creators and application */}
-      <section id="creators" style={{ position: 'relative', overflow: 'hidden', color: '#ffffff', backgroundColor: '#7f8cf3', backgroundImage: 'url(/brand/studio-purple.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
-        {[['left', POSTS_LEFT, 'up'], ['right', POSTS_RIGHT, 'down']].map(([side, posts, dir]) => (
-          <div key={side} className={`tg-post-col tg-post-${side}`}>
-            <div className={`tg-post-track tg-${dir}`}>
-              {[...posts, ...posts].map((n, i) => (
-                <a key={n + i} href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" tabIndex={i < posts.length ? 0 : -1} aria-hidden={i >= posts.length} className="tg-post">
-                  <img src={`/brand/posts/${n}.jpg`} alt={i < posts.length ? 'Tailgate creator post on Instagram' : ''} loading="lazy" />
-                </a>
-              ))}
+      <section id="creators" style={{ background: NAVY, color: '#ffffff' }}>
+        <div style={{ maxWidth: 1320, margin: '0 auto', padding: '96px 32px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(380px, 100%), 1fr))', gap: 56, alignItems: 'center' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <span className="tg-d" style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.16em', color: SKY }}>Creator program</span>
+            <h2 className="tg-d" style={{ margin: 0, fontSize: 'clamp(34px, 4vw, 56px)', lineHeight: 1, letterSpacing: '-0.015em', color: '#ffffff' }}>Become a Tailgate Creator</h2>
+            <p style={{ margin: 0, maxWidth: 520, fontSize: 18, lineHeight: 1.6, color: ON_NAVY }}>Partner with Tailgate to share the fundraising card families actually use. We review every application personally.</p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontSize: 16 }}>
+              {['Paid content partnership plus commission', 'A path to a long term ambassador role', 'Your own login to track earnings and payouts'].map(t => <span key={t} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}><Check />{t}</span>)}
+            </div>
+            <div className="tg-d" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 18px', fontSize: 13, fontWeight: 700, letterSpacing: '0.1em', color: SKY }}>
+              <span>1. Apply</span><span>2. Get approved</span><span>3. Share</span><span>4. Get paid</span>
             </div>
           </div>
-        ))}
-        <div style={{ position: 'relative', zIndex: 1, maxWidth: 560, margin: '0 auto', padding: 'clamp(64px, 8vw, 104px) 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 22, textShadow: '0 2px 12px rgba(40,30,120,0.25)' }}>
-          <span className="tg-d" style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.16em', color: '#ffffff' }}>Creator program</span>
-          <h2 className="tg-d" style={{ margin: 0, fontSize: 'clamp(34px, 4.4vw, 60px)', lineHeight: 1, letterSpacing: '-0.015em', color: '#ffffff' }}>Become a Tailgate Creator</h2>
-          <p style={{ margin: 0, fontSize: 18, lineHeight: 1.6, color: '#ffffff' }}>Partner with Tailgate to share the fundraising card families actually use. We review every application personally.</p>
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 12, fontSize: 16, fontWeight: 500 }}>
-            {['Paid content partnership plus commission', 'A path to a long term ambassador role', 'Your own login to track earnings and payouts'].map(t => <span key={t} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', textAlign: 'left' }}><Check color="#ffffff" />{t}</span>)}
-          </div>
-          <div className="tg-d" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px 18px', fontSize: 13, fontWeight: 700, letterSpacing: '0.1em', color: '#ffffff' }}>
-            <span>1. Apply</span><span>2. Get approved</span><span>3. Share</span><span>4. Get paid</span>
-          </div>
-          <div className="tg-post-strip" aria-hidden="true">
-            <div className="tg-strip-track">
-              {[...POSTS_LEFT, ...POSTS_RIGHT, ...POSTS_LEFT, ...POSTS_RIGHT].map((n, i) => <img key={n + i} src={`/brand/posts/${n}.jpg`} alt="" loading="lazy" />)}
-            </div>
-          </div>
-          <form id="apply" onSubmit={submitApp} style={{ width: '100%', boxSizing: 'border-box', textShadow: 'none', textAlign: 'left', background: '#ffffff', borderRadius: 20, padding: 'clamp(22px, 3vw, 36px)', display: 'flex', flexDirection: 'column', gap: 16, color: '#1a1d24', boxShadow: '0 24px 60px rgba(40,30,120,0.25)' }}>
+          <form id="apply" onSubmit={submitApp} style={{ background: '#ffffff', borderRadius: 20, padding: 'clamp(22px, 3vw, 36px)', display: 'flex', flexDirection: 'column', gap: 16, color: '#1a1d24' }}>
             <h3 className="tg-d" style={{ margin: '0 0 2px', fontSize: 22, letterSpacing: 0, color: NAVY }}>Apply now</h3>
             {appState.done ? (
               <div role="status" style={{ background: BLUE_SOFT, color: BLUE_DEEP, borderRadius: 12, padding: '18px 16px', fontSize: 15, lineHeight: 1.5 }}><strong>Thanks, we got it.</strong> We review every application personally and will email you if it's a fit.</div>
