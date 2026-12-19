@@ -118,7 +118,7 @@ export default function SignAgreement({ token }) {
       <Shell>
         <h1 style={h1}>This link is no longer valid</h1>
         <p style={p}>
-          Signing links expire after 72 hours and work only once. Ask your
+          Signing links expire after 14 days and work only once. Ask your
           Tailgate rep to send a fresh one.
         </p>
       </Shell>

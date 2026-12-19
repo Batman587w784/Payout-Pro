@@ -188,7 +188,7 @@ async function sendEmail(
             Review and sign
           </a>
           <p style="font-size:13px;line-height:1.4;color:#6b7280;margin:24px 0 0">
-            This link expires in 72 hours and can only be used once.
+            This link expires in 14 days and can only be used once.
           </p>
         </div>
       `,

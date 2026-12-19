@@ -213,6 +213,81 @@ function ResetPasswordPage({ onDone, onCancel }) {
 }
 
 // ─── EMPLOYEE / CALLER PORTAL ─────────────────────────────────────
+// ─── Two-factor login (authenticator app codes) ───────────────────
+function MfaChallenge({ onDone, onSignOut }) {
+  const [code,setCode]=useState(''); const [err,setErr]=useState(''); const [busy,setBusy]=useState(false);
+  const submit=async e=>{
+    e.preventDefault(); setErr(''); setBusy(true);
+    try{
+      const { data:f, error:fe }=await supabase.auth.mfa.listFactors(); if(fe) throw fe;
+      const factor=(f?.totp||[]).find(x=>x.status==='verified'); if(!factor) throw new Error('No authenticator is set up on this account.');
+      const { error }=await supabase.auth.mfa.challengeAndVerify({ factorId:factor.id, code:code.replace(/\s/g,'') }); if(error) throw error;
+      onDone();
+    }catch(x){ setErr(x.message||'That code did not work. Try the newest one.'); }
+    setBusy(false);
+  };
+  return (
+    <div style={{minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center',background:'#f6f7fa',fontFamily:'Inter,system-ui,sans-serif',padding:'24px',boxSizing:'border-box'}}>
+      <form onSubmit={submit} style={{background:'#fff',border:'1px solid #e3e7ef',borderRadius:'18px',padding:'28px',width:'100%',maxWidth:'380px',display:'flex',flexDirection:'column',gap:'14px',textAlign:'left'}}>
+        <img src="/brand/tailgate-wordmark-navy.png" alt="Tailgate" style={{height:'30px',width:'auto',alignSelf:'flex-start'}}/>
+        <h1 style={{margin:0,fontSize:'20px',color:'#101f6b'}}>Enter your 6 digit code</h1>
+        <p style={{margin:0,fontSize:'14px',color:'#6b7280'}}>Open your authenticator app on your phone and type the code for Tailgate Portal.</p>
+        <label htmlFor="mfa-code" style={{fontSize:'13px',fontWeight:600,color:'#3d424e'}}>Code</label>
+        <input id="mfa-code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={e=>setCode(e.target.value)} autoFocus style={{...INP,fontSize:'22px',letterSpacing:'.3em',padding:'12px 14px'}}/>
+        {err&&<div role="alert" style={{fontSize:'13px',color:'#a32626'}}>{err}</div>}
+        <button type="submit" disabled={busy||code.replace(/\s/g,'').length<6} style={{border:'none',borderRadius:'10px',background:'#101f6b',color:'#fff',fontWeight:700,fontSize:'15px',padding:'13px',cursor:'pointer',opacity:busy?0.7:1,fontFamily:'inherit'}}>{busy?'Checking…':'Verify'}</button>
+        <button type="button" onClick={onSignOut} style={{border:'none',background:'none',color:'#1b75eb',fontWeight:600,fontSize:'14px',cursor:'pointer',fontFamily:'inherit'}}>Sign out</button>
+      </form>
+    </div>
+  );
+}
+function SecurityPanel() {
+  const [factors,setFactors]=useState(null); const [enroll,setEnroll]=useState(null); const [code,setCode]=useState(''); const [msg,setMsg]=useState(''); const [busy,setBusy]=useState(false);
+  const [tick,setTick]=useState(0); const load=()=>setTick(t=>t+1);
+  useEffect(()=>{ let off=false; supabase.auth.mfa.listFactors().then(({data})=>{ if(!off) setFactors((data?.totp||[]).filter(f=>f.status==='verified')); }); return ()=>{ off=true; }; },[tick]);
+  const start=async()=>{
+    setMsg(''); setBusy(true);
+    const { data:all }=await supabase.auth.mfa.listFactors();
+    for(const f of (all?.all||[]).filter(f=>f.status==='unverified')) await supabase.auth.mfa.unenroll({ factorId:f.id });
+    const { data, error }=await supabase.auth.mfa.enroll({ factorType:'totp', friendlyName:'Phone '+new Date().toISOString().slice(0,10) });
+    setBusy(false); if(error){ setMsg(error.message); return; } setEnroll(data);
+  };
+  const confirm=async e=>{
+    e.preventDefault(); setBusy(true); setMsg('');
+    const { error }=await supabase.auth.mfa.challengeAndVerify({ factorId:enroll.id, code:code.replace(/\s/g,'') });
+    setBusy(false); if(error){ setMsg(error.message); return; }
+    setEnroll(null); setCode(''); setMsg('Two-factor login is on. You will be asked for a code each time you sign in.'); load();
+  };
+  const remove=async f=>{
+    if(!window.confirm('Turn off two-factor login for this account?')) return;
+    const { error }=await supabase.auth.mfa.unenroll({ factorId:f.id }); setMsg(error?error.message:'Two-factor login is off.'); load();
+  };
+  return (
+    <div className="tp-card" style={{padding:'20px',maxWidth:'640px',display:'flex',flexDirection:'column',gap:'14px',textAlign:'left'}}>
+      <h2 style={{margin:0,fontSize:'17px',color:'#101f6b'}}>Two-factor login</h2>
+      <p style={{margin:0,fontSize:'14px',color:'#3d424e',lineHeight:1.55}}>After your password, the portal asks for a 6 digit code from an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, 1Password or the iPhone Passwords app). Someone with your password alone can’t get in.</p>
+      {factors===null?<span style={{fontSize:'14px',color:'#6b7280'}}>Checking…</span>:factors.length>0?(
+        <div style={{display:'flex',flexDirection:'column',gap:'8px'}}>
+          {factors.map(f=>(<div key={f.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'10px',padding:'10px 12px',border:'1px solid #e3e7ef',borderRadius:'10px'}}><span style={{fontSize:'14px'}}><b style={{color:'#114e9e'}}>On</b> · {f.friendly_name||'Authenticator app'}</span><button type="button" onClick={()=>remove(f)} style={BTN(false)}>Turn off</button></div>))}
+        </div>
+      ):!enroll?(
+        <button type="button" onClick={start} disabled={busy} style={{...BTN(true),alignSelf:'flex-start',padding:'10px 16px'}}><Shield size={14}/>Set up two-factor login</button>
+      ):(
+        <form onSubmit={confirm} style={{display:'flex',flexWrap:'wrap',gap:'18px',alignItems:'flex-start'}}>
+          <img src={enroll.totp.qr_code} alt="QR code to scan with your authenticator app" style={{width:'180px',height:'180px',border:'1px solid #e3e7ef',borderRadius:'12px',background:'#fff'}}/>
+          <div style={{flex:'1 1 220px',display:'flex',flexDirection:'column',gap:'10px'}}>
+            <span style={{fontSize:'14px',color:'#3d424e'}}>1. Scan this with your authenticator app.<br/>2. Type the 6 digit code it shows.</span>
+            <span style={{fontSize:'12px',color:'#6b7280',wordBreak:'break-all'}}>Can’t scan? Enter this key: {enroll.totp.secret}</span>
+            <input aria-label="6 digit code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={e=>setCode(e.target.value)} style={{...INP,fontSize:'18px',letterSpacing:'.25em'}}/>
+            <button type="submit" disabled={busy||code.replace(/\s/g,'').length<6} style={{...BTN(true),alignSelf:'flex-start',padding:'10px 16px'}}>Turn on</button>
+          </div>
+        </form>
+      )}
+      {msg&&<div role="status" style={{fontSize:'13.5px',color:'#114e9e'}}>{msg}</div>}
+    </div>
+  );
+}
+
 // ─── Portal shell (navy sidebar on computer, bottom bar on phone) ─────────
 const TP_NAVY='#101f6b', TP_BLUE='#1b75eb';
 const TP_CSS=`
@@ -241,6 +316,10 @@ const TP_CSS=`
 .tp-kpi b{font-size:26px;font-weight:700;color:${TP_NAVY}}
 .tp-kpi.navy{background:${TP_NAVY};border-color:${TP_NAVY}}.tp-kpi.navy b{color:#fff}
 .tp-mobile{display:none}
+.tp-inner{max-width:1100px}
+.tp-today{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1240px){.tp-today{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tp-today>section:first-child{grid-column:1 / -1}}
+@media (max-width:640px){.tp-today{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:860px){
  .tp-side{position:fixed;z-index:50;left:0;right:0;bottom:0;top:auto;width:auto;height:auto;flex-direction:row;padding:6px 6px calc(8px + env(safe-area-inset-bottom));gap:0;overflow-x:auto;border-radius:18px 18px 0 0}
  .tp-brand,.tp-sec-l,.tp-user{display:none}
@@ -275,73 +354,103 @@ function PortalShell({ label, sections, active, onSelect, user, title, sub, topR
         </div>
       </nav>
       <main className="tp-main">
-        {banner}
-        <div className="tp-top">
+        <div className="tp-inner">{banner}</div>
+        <div className="tp-top tp-inner">
           <div><h1>{title}</h1>{sub&&<div className="tp-sub">{sub}</div>}</div>
           <div style={{display:'flex',alignItems:'center',gap:'10px',flexWrap:'wrap'}}>
             {topRight}
             <button type="button" className="tp-mobile" onClick={onSignOut} aria-label={signOutLabel} style={{...BTN(false),padding:'8px 10px'}}><LogOut size={15}/></button>
           </div>
         </div>
-        {children}
+        <div className="tp-inner">{children}</div>
       </main>
     </div>
   );
 }
-const tpChip=(bg,fg,txt)=><span className="tp-chip" style={{fontSize:'12px',fontWeight:600,padding:'4px 10px',borderRadius:'999px',background:bg,color:fg,whiteSpace:'nowrap'}}>{txt}</span>;
-const TP_STATUS_CHIP={follow_up:['#fdecd2','#9a5b00','Follow up'],to_call:['#e2effb','#114e9e','To call'],no_answer:['#eef1f6','#3d424e','No answer'],callback:['#e2effb','#114e9e','Callback'],needs_info:['#eef1f6','#3d424e','Needs info']};
 
-// Caller "Today": clock, today's numbers, the next leads to call and callbacks due.
-function CallerToday({ myCalls, stats, pending, onOpenLog, onAllLeads, onScript }) {
+// Caller "Today": callbacks first, a short call queue, a weekly leaderboard, small numbers on top.
+function CallerToday({ me, employees=[], allCalls=[], events=[], myCalls, stats, pending, onOpenLog, onAllLeads }) {
   const due=c=>(declineCooldownOver(c)?c.nextEligibleDate:c.callbackDate)||'';
   const st=c=>effectiveStatus(c);
   const up=[...myCalls.filter(c=>st(c)==='follow_up').sort((a,b)=>due(a).localeCompare(due(b))),
-            ...myCalls.filter(c=>st(c)==='to_call').sort((a,b)=>(due(a)||'9').localeCompare(due(b)||'9')||(a.business||'').localeCompare(b.business||''))].slice(0,6);
+            ...myCalls.filter(c=>st(c)==='to_call').sort((a,b)=>(due(a)||'9').localeCompare(due(b)||'9')||(a.business||'').localeCompare(b.business||''))].slice(0,5);
   const t=today();
-  const callbacks=myCalls.filter(c=>c.status==='callback'&&c.callbackDate&&c.callbackDate<=t).sort((a,b)=>(a.callbackDate||'').localeCompare(b.callbackDate||'')).slice(0,6);
+  const allCb=myCalls.filter(c=>c.status==='callback'&&c.callbackDate).sort((a,b)=>(a.callbackDate||'').localeCompare(b.callbackDate||'')||(a.callbackTime||'').localeCompare(b.callbackTime||''));
+  const cbNow=allCb.filter(c=>c.callbackDate<=t);
+  const cbLater=allCb.filter(c=>c.callbackDate>t).slice(0,4);
   const waiting=myCalls.filter(c=>['follow_up','to_call','no_answer'].includes(st(c))).length;
+  // Week starts Monday (local time).
+  const ws=new Date(); ws.setHours(0,0,0,0); ws.setDate(ws.getDate()-((ws.getDay()+6)%7)); const wsMs=ws.getTime();
+  const board=employees.map(e=>({e,
+    calls:(events||[]).filter(v=>v.empId===e.id&&v.kind==='call'&&new Date(v.at).getTime()>=wsMs).length,
+    secured:(allCalls||[]).filter(c=>c.callerId===e.id&&leadDone(c)&&c.recordedAt&&new Date(c.recordedAt).getTime()>=wsMs).length,
+  })).sort((a,b)=>(b.secured-a.secured)||(b.calls-a.calls));
+  const myRank=board.findIndex(r=>r.e.id===me?.id);
+  const shown=board.slice(0,5);
+  const card={background:'#fff',border:'1px solid #e9edf3',borderRadius:'14px',padding:'14px 16px',minWidth:0};
+  const h2={margin:0,fontSize:'15px',fontWeight:700,color:TP_NAVY};
+  const stat=(v,l)=>(<div style={{display:'flex',alignItems:'baseline',gap:'6px',padding:'2px 14px',borderLeft:'1px solid #e9edf3'}}><b style={{fontSize:'17px',color:TP_NAVY}}>{v}</b><span style={{fontSize:'12.5px',color:'#6b7280'}}>{l}</span></div>);
+  const cbRow=(c,overdue)=>(
+    <button key={c.id} type="button" onClick={()=>onOpenLog(c)} style={{display:'flex',alignItems:'center',gap:'10px',width:'100%',padding:'10px 2px',border:'none',borderTop:'1px solid #eef1f6',background:'none',cursor:'pointer',fontFamily:'inherit',textAlign:'left'}}>
+      <span style={{flex:'1 1 auto',minWidth:0,display:'flex',flexDirection:'column',gap:'2px'}}>
+        <span style={{fontSize:'14.5px',fontWeight:600,color:'#1a1d24',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{c.business||'Unnamed lead'}</span>
+        <span style={{fontSize:'12.5px',color:'#6b7280',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{[c.spokeTo||c.decisionMaker?.firstName,leadCity(c)].filter(v=>v&&v!=='—').join(' · ')||c.group}</span>
+      </span>
+      <span style={{fontSize:'12.5px',fontWeight:700,whiteSpace:'nowrap',color:overdue?'#a32626':'#114e9e'}}>{overdue?'Overdue':callbackWhen(c)}</span>
+      <span style={{border:'none',borderRadius:'8px',background:TP_BLUE,color:'#fff',fontWeight:600,fontSize:'13px',padding:'7px 11px',display:'inline-flex',alignItems:'center',gap:'5px'}}><Phone size={13}/>Call</span>
+    </button>
+  );
   return (
-    <div style={{display:'flex',flexDirection:'column',gap:'20px'}}>
-      <div className="tp-kpis" style={{marginBottom:0}}>
-        <div className="tp-card tp-kpi"><span style={{fontSize:'13px',color:'#6b7280'}}>Calls today</span><b>{stats.callsToday}</b><span style={{fontSize:'13px',color:'#114e9e'}}>{stats.logsToday} logged</span></div>
-        <div className="tp-card tp-kpi"><span style={{fontSize:'13px',color:'#6b7280'}}>Discounts secured</span><b>{stats.securedToday}</b><span style={{fontSize:'13px',color:'#114e9e'}}>today</span></div>
-        <div className="tp-card tp-kpi"><span style={{fontSize:'13px',color:'#6b7280'}}>Streak</span><b>{stats.streak} {stats.streak===1?'day':'days'}</b><span style={{fontSize:'13px',color:'#114e9e'}}>{stats.clockedHM} clocked today</span></div>
-        <div className="tp-card tp-kpi navy"><span style={{fontSize:'13px',color:'#9fc2f5'}}>Pending pay</span><b>{fmt$(pending)}</b><span style={{fontSize:'13px',color:'#dfe6fb'}}>Not paid out yet</span></div>
+    <div style={{display:'flex',flexDirection:'column',gap:'16px'}}>
+      <div style={{...card,padding:'10px 4px',display:'flex',flexWrap:'wrap',alignItems:'center',rowGap:'6px'}}>
+        <div style={{display:'flex',alignItems:'baseline',gap:'6px',padding:'2px 14px'}}><b style={{fontSize:'17px',color:TP_NAVY}}>{stats.callsToday}</b><span style={{fontSize:'12.5px',color:'#6b7280'}}>calls today</span></div>
+        {stat(stats.securedToday,'secured today')}
+        {stat(`${stats.streak}`,stats.streak===1?'day streak':'day streak')}
+        {stat(stats.clockedHM,'clocked today')}
+        {stat(fmt$(pending),'pending pay')}
       </div>
-      <div style={{display:'flex',flexWrap:'wrap',gap:'20px',alignItems:'flex-start'}}>
-        <section className="tp-card" style={{flex:'999 1 440px',minWidth:0,padding:'18px 20px'}}>
-          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'6px'}}>
-            <h2 style={{margin:0,fontSize:'17px',fontWeight:700,color:TP_NAVY}}>Up next</h2>
-            <button type="button" onClick={onAllLeads} style={{background:'none',border:'none',color:TP_BLUE,fontWeight:600,fontSize:'14px',cursor:'pointer',padding:'6px 0'}}>See all {waiting} leads</button>
+      <div className="tp-today">
+        <section style={{...card,borderColor:cbNow.length?'#f5c37a':'#e9edf3'}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'4px'}}>
+            <h2 style={h2}>Callbacks</h2>
+            {cbNow.length>0&&<span style={{fontSize:'12px',fontWeight:700,padding:'3px 9px',borderRadius:'999px',background:'#fdecd2',color:'#9a5b00'}}>{cbNow.length} due now</span>}
           </div>
-          {up.length===0?<div style={{padding:'28px 0',textAlign:'center',color:'#6b7280',fontSize:'14px'}}>No leads waiting right now. Nice work.</div>:up.map(c=>{
-            const [bg,fg,txt]=TP_STATUS_CHIP[st(c)]||['#eef1f6','#3d424e',st(c)];
-            return (
-              <div key={c.id} style={{display:'flex',alignItems:'center',gap:'12px',padding:'12px 2px',borderTop:'1px solid #eef1f6'}}>
-                <span style={{width:'38px',height:'38px',borderRadius:'10px',background:'#e2effb',color:TP_NAVY,fontWeight:700,fontSize:'13px',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}>{initials(c.business||'?')}</span>
-                <span style={{flex:'1 1 auto',minWidth:0,display:'flex',flexDirection:'column',gap:'2px'}}>
-                  <span style={{fontSize:'15px',fontWeight:600,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{c.business||'Unnamed lead'}</span>
-                  <span style={{fontSize:'13px',color:'#6b7280',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{[leadCity(c),c.group].filter(v=>v&&v!=='—').join(' · ')}{c.status==='callback'&&c.callbackDate?` · callback ${callbackWhen(c)}`:''}</span>
-                </span>
-                {tpChip(bg,fg,txt)}
-                <button type="button" onClick={()=>onOpenLog(c)} style={{border:'none',borderRadius:'10px',background:TP_BLUE,color:'#fff',fontWeight:600,fontSize:'14px',padding:'10px 14px',cursor:'pointer',display:'inline-flex',alignItems:'center',gap:'6px',fontFamily:'inherit'}}><Phone size={14}/>Call</button>
-              </div>
-            );
-          })}
+          {cbNow.length===0&&cbLater.length===0&&<div style={{padding:'16px 0',fontSize:'14px',color:'#6b7280'}}>No callbacks scheduled.</div>}
+          {cbNow.map(c=>cbRow(c,c.callbackDate<t))}
+          {cbLater.length>0&&<div style={{fontSize:'11.5px',fontWeight:700,letterSpacing:'.08em',textTransform:'uppercase',color:'#6b7280',padding:'12px 2px 2px'}}>Coming up</div>}
+          {cbLater.map(c=>cbRow(c,false))}
         </section>
-        <div style={{flex:'1 1 280px',minWidth:0,display:'flex',flexDirection:'column',gap:'20px'}}>
-          <section className="tp-card" style={{padding:'18px 20px',display:'flex',flexDirection:'column',gap:'10px'}}>
-            <h2 style={{margin:0,fontSize:'17px',fontWeight:700,color:TP_NAVY}}>Callbacks due</h2>
-            {callbacks.length===0?<span style={{fontSize:'14px',color:'#6b7280'}}>None due today.</span>:callbacks.map(c=>(
-              <button key={c.id} type="button" onClick={()=>onOpenLog(c)} style={{display:'flex',justifyContent:'space-between',gap:'10px',background:'none',border:'none',padding:'4px 0',cursor:'pointer',fontFamily:'inherit',fontSize:'14px',color:'#1a1d24',textAlign:'left'}}><span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{c.business}</span><span style={{fontWeight:600,color:c.callbackDate<t?'#a32626':'#114e9e',whiteSpace:'nowrap'}}>{c.callbackDate<t?'Overdue':callbackWhen(c).replace(fmtDate(c.callbackDate),'Today').replace(/^Today · /,'')}</span></button>
-            ))}
-          </section>
-          <section style={{background:'#e2effb',borderRadius:'16px',padding:'18px 20px',display:'flex',flexDirection:'column',gap:'10px'}}>
-            <h2 style={{margin:0,fontSize:'17px',fontWeight:700,color:TP_NAVY}}>Your script</h2>
-            <span style={{fontSize:'14px',color:'#3d424e'}}>The verification script is always one tap away, here and inside every call.</span>
-            <button type="button" onClick={onScript} style={{alignSelf:'flex-start',border:'none',borderRadius:'10px',background:TP_NAVY,color:'#fff',fontWeight:600,fontSize:'14px',padding:'10px 16px',cursor:'pointer',display:'inline-flex',alignItems:'center',gap:'6px',fontFamily:'inherit'}}><FileText size={14}/>Open script</button>
-          </section>
-        </div>
+        <section style={card}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'4px'}}>
+            <h2 style={h2}>Up next</h2>
+            <button type="button" onClick={onAllLeads} style={{background:'none',border:'none',color:TP_BLUE,fontWeight:600,fontSize:'13px',cursor:'pointer',padding:'4px 0',fontFamily:'inherit'}}>All {waiting} leads</button>
+          </div>
+          {up.length===0?<div style={{padding:'16px 0',color:'#6b7280',fontSize:'14px'}}>No new leads waiting.</div>:up.map(c=>(
+            <button key={c.id} type="button" onClick={()=>onOpenLog(c)} style={{display:'flex',alignItems:'center',gap:'10px',width:'100%',padding:'9px 2px',border:'none',borderTop:'1px solid #eef1f6',background:'none',cursor:'pointer',fontFamily:'inherit',textAlign:'left'}}>
+              <span style={{flex:'1 1 auto',minWidth:0,display:'flex',flexDirection:'column',gap:'1px'}}>
+                <span style={{fontSize:'14px',fontWeight:600,color:'#1a1d24',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{c.business||'Unnamed lead'}</span>
+                <span style={{fontSize:'12px',color:'#6b7280',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{[leadCity(c),st(c)==='follow_up'?'Follow up':null].filter(v=>v&&v!=='—').join(' · ')}</span>
+              </span>
+              <Phone size={15} color={TP_BLUE} aria-hidden="true"/>
+            </button>
+          ))}
+        </section>
+        <section style={card}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'6px'}}>
+            <h2 style={h2}>Leaderboard</h2>
+            <span style={{fontSize:'12px',color:'#6b7280'}}>This week</span>
+          </div>
+          <div style={{display:'grid',gridTemplateColumns:'22px minmax(0,1fr) 46px 58px',gap:'6px',fontSize:'11px',fontWeight:700,letterSpacing:'.06em',textTransform:'uppercase',color:'#6b7280',padding:'0 2px 6px'}}><span>#</span><span>Caller</span><span style={{textAlign:'right'}}>Calls</span><span style={{textAlign:'right'}}>Secured</span></div>
+          {shown.map((r,i)=>(
+            <div key={r.e.id} style={{display:'grid',gridTemplateColumns:'22px minmax(0,1fr) 46px 58px',gap:'6px',alignItems:'center',padding:'8px 6px',margin:'0 -4px',borderRadius:'8px',background:r.e.id===me?.id?'#e2effb':'transparent',fontSize:'14px'}}>
+              <span style={{fontWeight:700,color:i===0?'#b7791f':TP_NAVY}}>{i+1}</span>
+              <span style={{fontWeight:r.e.id===me?.id?700:500,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{r.e.id===me?.id?'You':r.e.name}</span>
+              <span style={{textAlign:'right'}}>{r.calls}</span>
+              <span style={{textAlign:'right',fontWeight:700,color:TP_NAVY}}>{r.secured}</span>
+            </div>
+          ))}
+          {myRank>=5&&<div style={{fontSize:'13px',color:'#6b7280',paddingTop:'8px',borderTop:'1px solid #eef1f6',marginTop:'4px'}}>You are #{myRank+1} with {board[myRank].secured} secured and {board[myRank].calls} calls.</div>}
+        </section>
       </div>
     </div>
   );
@@ -495,7 +604,7 @@ function EmployeePortal({viewAsBanner=null,employees,deals,assignments,calls,org
         )}
 
 
-        {screen==='today'&&<CallerToday myCalls={myCalls} stats={myStats} pending={pendingPay} onOpenLog={openLog} onAllLeads={()=>setScreen('home')} onScript={()=>setShowScript(true)}/>}
+        {screen==='today'&&<CallerToday me={emp} employees={employees} allCalls={calls} events={events} myCalls={myCalls} stats={myStats} pending={pendingPay} onOpenLog={openLog} onAllLeads={()=>setScreen('home')}/>}
         {screen==='home'&&<CallerHome myCalls={myCalls} onOpenLog={openLog} groupDefs={groups} canAddLead={!!emp.canAddLeads} onAddLead={onAddLead?(rec=>onAddLead(emp.id,rec)):null} stats={myStats} verbalOnly={!!emp.noForms}/>}
         {screen==='crm'&&<CallerCRM myCalls={myCalls} onOpenLog={openLog} onWorkQueue={()=>setScreen('home')}/>}
         {screen==='agreements'&&<CallerAgreements/>}
@@ -1564,10 +1673,60 @@ const RecordingScript = ({ callerName='[your name]', contactName='[contact name]
     <p style={{margin:0}}>“Perfect — what we’ll send you is an email with access to our performance dashboard to track analytics and keep you up to date with your deals. Besides that, you’re all set. Thanks again!”</p>
   </div>
 );
+// The whole call, start to finish. Step 5 is the same recorded confirmation used inside the call screen.
+const CALL_STEPS=[
+  {title:'1. Whoever answers',when:'Receptionist, cashier, anyone who picks up',lines:[
+    ['say','“Hi, this is [your name] with Tailgate Fundraising. Quick heads up, this call may be recorded. We’re helping [group] raise money this season. Is the owner or manager in?”'],
+    ['if','They ask what it’s about:'],
+    ['say','“We’re putting together a digital discount card for [group]. Local businesses offer a small discount, it costs nothing, and it sends new customers your way. I just need two minutes with whoever decides on that.”'],
+    ['if','The manager isn’t in:'],
+    ['say','“No problem. When’s the best time to catch them, and who should I ask for?”'],
+    ['tip','Log it as Call back with the day and time they give you.'],
+  ]},
+  {title:'2. The owner or manager',when:'A new person on the line, so give the recording notice again',lines:[
+    ['say','“Hi [name], this is [your name] with Tailgate Fundraising. Just so you know, this call may be recorded. We’re helping [group] raise money with a digital discount card. Supporters buy the card for $25, it lives in their phone’s wallet, and the money goes to the program.”'],
+    ['say','“We’d love to have [business] on it. There’s no cost to you. You pick the discount, like 10% off or a free item with a purchase, and the families supporting [group] come in to use it.”'],
+  ]},
+  {title:'3. Questions you’ll hear',when:'Short, honest answers',lines:[
+    ['if','“Does it cost anything?”'],['say','“No. You only give the discount when someone shows the card.”'],
+    ['if','“How do people use it?”'],['say','“It’s on their phone. They show the screen at checkout.”'],
+    ['if','“Can I change or cancel it later?”'],['say','“Any time, through JoinTailgate.com.”'],
+    ['if','“Who else is on it?”'],['tip','Name businesses in their area that are already on the card. Only name ones that really are.'],
+  ]},
+  {title:'4. The ask',when:'Lock in the discount, then pick how they confirm',lines:[
+    ['say','“What discount would you like to offer?”'],
+    ['say','“Perfect. I can text you a quick form to sign right now, or we can do a one minute verbal confirmation on this call. Which is easier?”'],
+    ['tip','Form: choose Send agreement in the call screen and stay on the line until it shows Signed. Verbal: choose Verbal, start recording, and read step 5.'],
+  ]},
+];
+function CallScript(){
+  const [open,setOpen]=useState(0);
+  const tone={say:{background:'#f4f7ff',border:'1px solid #dbe5fb',color:'#101f6b'},if:{color:'#6b7280',fontWeight:600,fontSize:'12.5px',padding:'6px 2px 0'},tip:{background:'#fff8eb',border:'1px solid #f5dca8',color:'#7a4600',fontSize:'12.5px'}};
+  const steps=[...CALL_STEPS,{title:'5. Recorded confirmation',when:'Read word for word once you are recording',confirm:true}];
+  return (
+    <div style={{display:'flex',flexDirection:'column',gap:'8px'}}>
+      {steps.map((st,i)=>(
+        <div key={st.title} style={{border:'1px solid #e3e7ef',borderRadius:'12px',overflow:'hidden'}}>
+          <button type="button" onClick={()=>setOpen(open===i?-1:i)} aria-expanded={open===i} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'10px',width:'100%',padding:'12px 14px',border:'none',background:open===i?'#101f6b':'#fff',color:open===i?'#fff':'#101f6b',cursor:'pointer',fontFamily:'inherit',textAlign:'left'}}>
+            <span style={{display:'flex',flexDirection:'column',gap:'2px'}}><span style={{fontSize:'14.5px',fontWeight:700}}>{st.title}</span><span style={{fontSize:'12px',opacity:.8}}>{st.when}</span></span>
+            <span aria-hidden="true" style={{fontSize:'18px'}}>{open===i?'−':'+'}</span>
+          </button>
+          {open===i&&(
+            <div style={{padding:'12px 14px',display:'flex',flexDirection:'column',gap:'8px',background:'#fff'}}>
+              {st.confirm?<RecordingScript/>:st.lines.map(([k,txt],j)=>(
+                <div key={j} style={{fontSize:'14px',lineHeight:1.55,borderRadius:'10px',padding:k==='if'?0:'10px 12px',...tone[k]}}>{txt}</div>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
 const ScriptModal = ({ onClose }) => (
-  <ModalWrap title="Verification script" onClose={onClose} wide>
-    <div style={{fontSize:'12px',color:'#64748b',marginBottom:'12px'}}>Read this once a merchant is interested and you’re ready to record. The names fill in automatically on a real call.</div>
-    <RecordingScript/>
+  <ModalWrap title="Call script" onClose={onClose} wide>
+    <div style={{fontSize:'12.5px',color:'#64748b',marginBottom:'12px'}}>Follow the steps in order. Words in brackets fill in from the lead on a real call. Step 5 is the exact wording for the recorded confirmation.</div>
+    <CallScript/>
   </ModalWrap>
 );
 const DMFields = ({dm,set}) => (
@@ -3986,6 +4145,14 @@ export default function TailgatePortal() {
   };
 
   const signOut=()=>supabase.auth.signOut();
+  // Two-factor: if this account has an authenticator set up, ask for the code before the portal opens.
+  const [mfaNeeded,setMfaNeeded]=useState(false);
+  useEffect(()=>{
+    if(!session) return;
+    let off=false;
+    supabase.auth.mfa.getAuthenticatorAssuranceLevel().then(({data})=>{ if(!off) setMfaNeeded(!!data&&data.nextLevel==='aal2'&&data.currentLevel!=='aal2'); }).catch(()=>{});
+    return ()=>{ off=true; };
+  },[session]);
   const userEmail=session?.user?.email;
   const isAdmin=userEmail===ADMIN_EMAIL;
 
@@ -4000,6 +4167,7 @@ export default function TailgatePortal() {
   if(path!=='/login'&&path!=='/portal') return <Home signedIn={!!session} onGetStarted={()=>go(session?'/portal':'/login')} onNavigate={go}/>;
   if(authLoading) return <div style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100vh',color:'#64748b',fontSize:'14px'}}>Loading…</div>;
   if(!session) return <Login onHome={()=>go('/')}/>;
+  if(mfaNeeded) return <MfaChallenge onDone={()=>setMfaNeeded(false)} onSignOut={signOut}/>;
   if(loading) return <div style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100vh',color:'#64748b',fontSize:'14px'}}>Loading…</div>;
   if(!isAdmin) return <EmployeePortal employees={employees} deals={deals} assignments={assignments} calls={calls} orgs={orgs} groups={groups} timeclock={timeclock} userEmail={userEmail} onSignOut={signOut} onUpdateCall={updateCall} onAddRecordingTake={addRecordingTake} onRequestAccess={requestAccess} onSetMyPhone={setEmployeePhone} onClockToggle={clockToggle} onAddLead={addCallerLead}
     events={events} onLogCallOpen={onLogCallOpen} onCallPlaced={onCallPlaced} onCallLogged={onCallLogged}/>;
@@ -4012,9 +4180,9 @@ export default function TailgatePortal() {
     {label:'Pipeline',items:[['calls','Calls',Phone,pendingVerifyCount||null],['groups','Groups',Building2],['discounts','Discounts',MapPin],['orgs','Organizations',Building2]]},
     {label:'Money',items:[['payments','Payouts',Wallet]]},
     {label:'Insights',items:[['analytics','Analytics',ChartColumn]]},
-    {label:'Tools',items:[['viewas','Caller view',Eye],['__site','Tailgate site',ExternalLink]]},
+    {label:'Tools',items:[['viewas','Caller view',Eye],['security','Security',Shield],['__site','Tailgate site',ExternalLink]]},
   ];
-  const ADMIN_TITLES={overview:['Overview',new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})],employees:['Employees','Your roster and access requests'],reps:['Merchant reps','Pay periods and merchant discounts'],calls:['Calls','Every lead, who has it and where it stands'],groups:['Groups','Organizations your callers work for'],discounts:['Discounts','Every confirmed merchant discount'],orgs:['Organizations','Fundraising organizations'],payments:['Payouts','Who is owed and pay sheets'],analytics:['Analytics','Activity, hours and results'],viewas:['Caller view','See the portal exactly as a caller sees it']};
+  const ADMIN_TITLES={overview:['Overview',new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})],employees:['Employees','Your roster and access requests'],reps:['Merchant reps','Pay periods and merchant discounts'],calls:['Calls','Every lead, who has it and where it stands'],groups:['Groups','Organizations your callers work for'],discounts:['Discounts','Every confirmed merchant discount'],orgs:['Organizations','Fundraising organizations'],payments:['Payouts','Who is owed and pay sheets'],analytics:['Analytics','Activity, hours and results'],viewas:['Caller view','See the portal exactly as a caller sees it'],security:['Security','Two-factor login for your account']};
 
   if(viewAs){
     const banner=(
@@ -4040,6 +4208,7 @@ export default function TailgatePortal() {
         <button style={{...BTN(false),padding:'9px 12px'}} onClick={exportAll} title="Export a backup"><Download size={14}/>Backup</button>
       </>}>
       {tab==='overview'&&<AdminOverview employees={employees} calls={calls} deals={deals} assignments={assignments} timeclock={timeclock} events={events} signups={signups} onGo={setTab} onViewAs={e=>setViewAs(e)}/>}
+      {tab==='security'&&<SecurityPanel/>}
       {tab==='viewas'&&(
         <div className="tp-card" style={{padding:'8px 20px'}}>
           {employees.length===0?<div style={{padding:'20px 0',color:'#6b7280'}}>No one on the roster yet.</div>:employees.map(e=>(
