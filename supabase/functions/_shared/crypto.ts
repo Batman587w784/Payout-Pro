@@ -6,7 +6,7 @@
  * from a Node implementation.
  */
 
-export const TOKEN_TTL_HOURS = 72;
+export const TOKEN_TTL_HOURS = 24 * 14; // 14 days: busy owners often open the link days later
 
 /** Field order is fixed so the document hash is stable. */
 export const FIELD_ORDER = [

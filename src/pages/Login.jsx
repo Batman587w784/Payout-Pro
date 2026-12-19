@@ -39,7 +39,7 @@ export default function Login({ onHome }) {
     const em = email.trim();
     if (!/^\S+@\S+\.\S+$/.test(em)) { setError('Enter a valid email.'); return; }
     if (mode === 'signup' && !name.trim()) { setError('Add your full name.'); return; }
-    if (mode === 'signup' && password.length < 8) { setError('Use at least 8 characters for your password.'); return; }
+    if (mode === 'signup' && password.length < 10) { setError('Use at least 10 characters for your password.'); return; }
     if (mode === 'signin' && !password) { setError('Enter your password.'); return; }
     setBusy(true);
     if (mode === 'reset') {
@@ -136,7 +136,7 @@ export default function Login({ onHome }) {
           {mode !== 'reset' && (
             <div style={field}>
               <label htmlFor="lg-pass" style={label}>{mode === 'signup' ? 'Create a password' : 'Password'}</label>
-              <input id="lg-pass" type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} placeholder={mode === 'signup' ? 'At least 8 characters' : ''} value={password} onChange={e => setPassword(e.target.value)} style={input} />
+              <input id="lg-pass" type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} placeholder={mode === 'signup' ? 'At least 10 characters' : ''} value={password} onChange={e => setPassword(e.target.value)} style={input} />
             </div>
           )}
           {mode === 'signin' && (
