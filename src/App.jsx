@@ -5,7 +5,8 @@ import {
   FileText, Users, Building2, DollarSign, Calendar,
   Upload, LogOut, CheckCircle, Shield, Download,
   Phone, Video, Circle, Square, Play,
-  Info, Clock, PhoneOff, XCircle, MapPin, AlertTriangle, Pause, Pencil
+  Info, Clock, PhoneOff, XCircle, MapPin, AlertTriangle, Pause, Pencil,
+  House, List, Wallet, ScrollText, ExternalLink, LayoutDashboard, ChartColumn, Eye
 } from "lucide-react";
 import { supabase } from './supabaseClient';
 import SignAgreement from './pages/SignAgreement';
@@ -129,7 +130,7 @@ function getPayments(empId, deals, assignments) {
 // ─── Styles ───────────────────────────────────────────────────────
 const CARD = {background:'var(--color-background-primary)',border:'0.5px solid var(--color-border-tertiary)',borderRadius:'var(--border-radius-lg)',overflow:'hidden'};
 const INP  = {display:'block',width:'100%',padding:'8px 10px',boxSizing:'border-box',background:'var(--color-background-secondary)',border:'0.5px solid var(--color-border-secondary)',borderRadius:'var(--border-radius-md)',color:'var(--color-text-primary)',fontSize:'14px',fontFamily:'var(--font-sans)',outline:'none'};
-const BTN  = p => ({display:'inline-flex',alignItems:'center',gap:'5px',padding:'7px 14px',cursor:'pointer',fontSize:'13px',fontFamily:'var(--font-sans)',fontWeight:'500',borderRadius:'var(--border-radius-md)',border:p?'none':'0.5px solid var(--color-border-secondary)',background:p?'#1D9E75':'transparent',color:p?'#04342C':'var(--color-text-primary)'});
+const BTN  = p => ({display:'inline-flex',alignItems:'center',gap:'5px',padding:'7px 14px',cursor:'pointer',fontSize:'13px',fontFamily:'var(--font-sans)',fontWeight:'500',borderRadius:'var(--border-radius-md)',border:p?'none':'0.5px solid var(--color-border-secondary)',background:p?'#101f6b':'transparent',color:p?'#ffffff':'var(--color-text-primary)'});
 const CC = {teal:{bg:'#E1F5EE',tx:'#0F6E56',br:'#5DCAA5'},amber:{bg:'#FAEEDA',tx:'#854F0B',br:'#EF9F27'},blue:{bg:'#E6F1FB',tx:'#185FA5',br:'#85B7EB'},red:{bg:'#FCEBEB',tx:'#A32D2D',br:'#F09595'},gray:{bg:'#F1EFE8',tx:'#5F5E5A',br:'#B4B2A9'}};
 
 // ─── Shared UI ────────────────────────────────────────────────────
@@ -212,8 +213,201 @@ function ResetPasswordPage({ onDone, onCancel }) {
 }
 
 // ─── EMPLOYEE / CALLER PORTAL ─────────────────────────────────────
-function EmployeePortal({employees,deals,assignments,calls,orgs,groups=[],timeclock=[],events=[],userEmail,onSignOut,onUpdateCall,onAddRecordingTake,onRequestAccess,onSetMyPhone,onClockToggle,onAddLead,onLogCallOpen,onCallPlaced,onCallLogged}) {
-  const [screen,setScreen]=useState('home');
+// ─── Portal shell (navy sidebar on computer, bottom bar on phone) ─────────
+const TP_NAVY='#101f6b', TP_BLUE='#1b75eb';
+const TP_CSS=`
+:root #root{max-width:none;width:100%;margin:0;padding:0;text-align:left;border:none}
+.tp-wrap{text-align:left;display:flex;min-height:100vh;background:#f6f7fa;font-family:Inter,system-ui,-apple-system,sans-serif;color:#1a1d24}
+.tp-side{width:240px;flex:none;background:${TP_NAVY};color:#fff;padding:22px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh;overflow-y:auto;box-sizing:border-box}
+.tp-brand{display:flex;flex-direction:column;gap:6px;padding:0 8px 4px}
+.tp-brand img{height:26px;width:auto;align-self:flex-start}
+.tp-brand span{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#9fc2f5}
+.tp-sec{display:flex;flex-direction:column;gap:2px}
+.tp-sec-l{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#9fc2f5;padding:6px 12px}
+.tp-item{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border-radius:10px;border:none;background:transparent;color:#dfe6fb;font:inherit;font-size:14.5px;font-weight:500;cursor:pointer;text-align:left}
+.tp-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.tp-item.on{background:#fff;color:${TP_NAVY};font-weight:600}
+.tp-badge{margin-left:auto;background:${TP_BLUE};color:#fff;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px}
+.tp-item.on .tp-badge{background:${TP_NAVY}}
+.tp-user{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:rgba(255,255,255,.08)}
+.tp-av{width:34px;height:34px;border-radius:50%;background:${TP_BLUE};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+.tp-main{flex:1 1 auto;min-width:0;padding:26px clamp(16px,3vw,36px) 48px;box-sizing:border-box}
+.tp-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px}
+.tp-top h1{margin:0;font-family:Montserrat,Inter,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.02em;font-size:26px;color:${TP_NAVY}}
+.tp-sub{font-size:14px;color:#6b7280;margin-top:4px}
+.tp-card{background:#fff;border:1px solid #e9edf3;border-radius:16px}
+.tp-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.tp-kpi{padding:16px 18px;display:flex;flex-direction:column;gap:5px}
+.tp-kpi b{font-size:26px;font-weight:700;color:${TP_NAVY}}
+.tp-kpi.navy{background:${TP_NAVY};border-color:${TP_NAVY}}.tp-kpi.navy b{color:#fff}
+.tp-mobile{display:none}
+@media (max-width:860px){
+ .tp-side{position:fixed;z-index:50;left:0;right:0;bottom:0;top:auto;width:auto;height:auto;flex-direction:row;padding:6px 6px calc(8px + env(safe-area-inset-bottom));gap:0;overflow-x:auto;border-radius:18px 18px 0 0}
+ .tp-brand,.tp-sec-l,.tp-user{display:none}
+ .tp-sec{display:contents}
+ .tp-item{flex:1 0 64px;flex-direction:column;gap:3px;font-size:10.5px;padding:7px 4px;text-align:center;justify-content:center;position:relative}
+ .tp-badge{position:absolute;top:2px;right:8px;margin:0;font-size:10px;padding:1px 6px}
+ .tp-main{padding-bottom:110px}
+ .tp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tp-mobile{display:flex}
+}
+@media (max-width:520px){.tp-chip{display:none}}`;
+function PortalShell({ label, sections, active, onSelect, user, title, sub, topRight, banner, onSignOut, signOutLabel='Sign out', children }) {
+  useEffect(()=>{ const el=document.createElement('style'); el.textContent=TP_CSS; document.head.appendChild(el); return ()=>document.head.removeChild(el); },[]);
+  return (
+    <div className="tp-wrap">
+      <nav className="tp-side" aria-label="Portal">
+        <div className="tp-brand"><img src="/brand/tailgate-wordmark-white.png" alt="Tailgate"/><span>{label}</span></div>
+        {sections.map((sec,si)=>(
+          <div key={si} className="tp-sec">
+            {sec.label&&<span className="tp-sec-l">{sec.label}</span>}
+            {sec.items.map(([key,lbl,Icon,badge])=>(
+              <button key={key} type="button" className={'tp-item'+(active===key?' on':'')} aria-current={active===key?'page':undefined} onClick={()=>onSelect(key)}>
+                <Icon size={17} aria-hidden="true"/>{lbl}{badge?<span className="tp-badge">{badge}</span>:null}
+              </button>
+            ))}
+          </div>
+        ))}
+        <div className="tp-user">
+          <span className="tp-av">{initials(user.name||'?')}</span>
+          <span style={{display:'flex',flexDirection:'column',minWidth:0,flex:'1 1 auto'}}><span style={{fontSize:'14px',fontWeight:600,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{user.name}</span><span style={{fontSize:'12px',color:'#9fc2f5'}}>{user.role}</span></span>
+          <button type="button" onClick={onSignOut} title={signOutLabel} aria-label={signOutLabel} style={{background:'transparent',border:'none',color:'#dfe6fb',cursor:'pointer',padding:'6px',display:'flex'}}><LogOut size={17}/></button>
+        </div>
+      </nav>
+      <main className="tp-main">
+        {banner}
+        <div className="tp-top">
+          <div><h1>{title}</h1>{sub&&<div className="tp-sub">{sub}</div>}</div>
+          <div style={{display:'flex',alignItems:'center',gap:'10px',flexWrap:'wrap'}}>
+            {topRight}
+            <button type="button" className="tp-mobile" onClick={onSignOut} aria-label={signOutLabel} style={{...BTN(false),padding:'8px 10px'}}><LogOut size={15}/></button>
+          </div>
+        </div>
+        {children}
+      </main>
+    </div>
+  );
+}
+const tpChip=(bg,fg,txt)=><span className="tp-chip" style={{fontSize:'12px',fontWeight:600,padding:'4px 10px',borderRadius:'999px',background:bg,color:fg,whiteSpace:'nowrap'}}>{txt}</span>;
+const TP_STATUS_CHIP={follow_up:['#fdecd2','#9a5b00','Follow up'],to_call:['#e2effb','#114e9e','To call'],no_answer:['#eef1f6','#3d424e','No answer'],callback:['#e2effb','#114e9e','Callback'],needs_info:['#eef1f6','#3d424e','Needs info']};
+
+// Caller "Today": clock, today's numbers, the next leads to call and callbacks due.
+function CallerToday({ myCalls, stats, pending, onOpenLog, onAllLeads, onScript }) {
+  const due=c=>(declineCooldownOver(c)?c.nextEligibleDate:c.callbackDate)||'';
+  const st=c=>effectiveStatus(c);
+  const up=[...myCalls.filter(c=>st(c)==='follow_up').sort((a,b)=>due(a).localeCompare(due(b))),
+            ...myCalls.filter(c=>st(c)==='to_call').sort((a,b)=>(due(a)||'9').localeCompare(due(b)||'9')||(a.business||'').localeCompare(b.business||''))].slice(0,6);
+  const t=today();
+  const callbacks=myCalls.filter(c=>c.status==='callback'&&c.callbackDate&&c.callbackDate<=t).sort((a,b)=>(a.callbackDate||'').localeCompare(b.callbackDate||'')).slice(0,6);
+  const waiting=myCalls.filter(c=>['follow_up','to_call','no_answer'].includes(st(c))).length;
+  return (
+    <div style={{display:'flex',flexDirection:'column',gap:'20px'}}>
+      <div className="tp-kpis" style={{marginBottom:0}}>
+        <div className="tp-card tp-kpi"><span style={{fontSize:'13px',color:'#6b7280'}}>Calls today</span><b>{stats.callsToday}</b><span style={{fontSize:'13px',color:'#114e9e'}}>{stats.logsToday} logged</span></div>
+        <div className="tp-card tp-kpi"><span style={{fontSize:'13px',color:'#6b7280'}}>Discounts secured</span><b>{stats.securedToday}</b><span style={{fontSize:'13px',color:'#114e9e'}}>today</span></div>
+        <div className="tp-card tp-kpi"><span style={{fontSize:'13px',color:'#6b7280'}}>Streak</span><b>{stats.streak} {stats.streak===1?'day':'days'}</b><span style={{fontSize:'13px',color:'#114e9e'}}>{stats.clockedHM} clocked today</span></div>
+        <div className="tp-card tp-kpi navy"><span style={{fontSize:'13px',color:'#9fc2f5'}}>Pending pay</span><b>{fmt$(pending)}</b><span style={{fontSize:'13px',color:'#dfe6fb'}}>Not paid out yet</span></div>
+      </div>
+      <div style={{display:'flex',flexWrap:'wrap',gap:'20px',alignItems:'flex-start'}}>
+        <section className="tp-card" style={{flex:'999 1 440px',minWidth:0,padding:'18px 20px'}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'6px'}}>
+            <h2 style={{margin:0,fontSize:'17px',fontWeight:700,color:TP_NAVY}}>Up next</h2>
+            <button type="button" onClick={onAllLeads} style={{background:'none',border:'none',color:TP_BLUE,fontWeight:600,fontSize:'14px',cursor:'pointer',padding:'6px 0'}}>See all {waiting} leads</button>
+          </div>
+          {up.length===0?<div style={{padding:'28px 0',textAlign:'center',color:'#6b7280',fontSize:'14px'}}>No leads waiting right now. Nice work.</div>:up.map(c=>{
+            const [bg,fg,txt]=TP_STATUS_CHIP[st(c)]||['#eef1f6','#3d424e',st(c)];
+            return (
+              <div key={c.id} style={{display:'flex',alignItems:'center',gap:'12px',padding:'12px 2px',borderTop:'1px solid #eef1f6'}}>
+                <span style={{width:'38px',height:'38px',borderRadius:'10px',background:'#e2effb',color:TP_NAVY,fontWeight:700,fontSize:'13px',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}>{initials(c.business||'?')}</span>
+                <span style={{flex:'1 1 auto',minWidth:0,display:'flex',flexDirection:'column',gap:'2px'}}>
+                  <span style={{fontSize:'15px',fontWeight:600,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{c.business||'Unnamed lead'}</span>
+                  <span style={{fontSize:'13px',color:'#6b7280',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{[leadCity(c),c.group].filter(v=>v&&v!=='—').join(' · ')}{c.status==='callback'&&c.callbackDate?` · callback ${callbackWhen(c)}`:''}</span>
+                </span>
+                {tpChip(bg,fg,txt)}
+                <button type="button" onClick={()=>onOpenLog(c)} style={{border:'none',borderRadius:'10px',background:TP_BLUE,color:'#fff',fontWeight:600,fontSize:'14px',padding:'10px 14px',cursor:'pointer',display:'inline-flex',alignItems:'center',gap:'6px',fontFamily:'inherit'}}><Phone size={14}/>Call</button>
+              </div>
+            );
+          })}
+        </section>
+        <div style={{flex:'1 1 280px',minWidth:0,display:'flex',flexDirection:'column',gap:'20px'}}>
+          <section className="tp-card" style={{padding:'18px 20px',display:'flex',flexDirection:'column',gap:'10px'}}>
+            <h2 style={{margin:0,fontSize:'17px',fontWeight:700,color:TP_NAVY}}>Callbacks due</h2>
+            {callbacks.length===0?<span style={{fontSize:'14px',color:'#6b7280'}}>None due today.</span>:callbacks.map(c=>(
+              <button key={c.id} type="button" onClick={()=>onOpenLog(c)} style={{display:'flex',justifyContent:'space-between',gap:'10px',background:'none',border:'none',padding:'4px 0',cursor:'pointer',fontFamily:'inherit',fontSize:'14px',color:'#1a1d24',textAlign:'left'}}><span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{c.business}</span><span style={{fontWeight:600,color:c.callbackDate<t?'#a32626':'#114e9e',whiteSpace:'nowrap'}}>{c.callbackDate<t?'Overdue':callbackWhen(c).replace(fmtDate(c.callbackDate),'Today').replace(/^Today · /,'')}</span></button>
+            ))}
+          </section>
+          <section style={{background:'#e2effb',borderRadius:'16px',padding:'18px 20px',display:'flex',flexDirection:'column',gap:'10px'}}>
+            <h2 style={{margin:0,fontSize:'17px',fontWeight:700,color:TP_NAVY}}>Your script</h2>
+            <span style={{fontSize:'14px',color:'#3d424e'}}>The verification script is always one tap away, here and inside every call.</span>
+            <button type="button" onClick={onScript} style={{alignSelf:'flex-start',border:'none',borderRadius:'10px',background:TP_NAVY,color:'#fff',fontWeight:600,fontSize:'14px',padding:'10px 16px',cursor:'pointer',display:'inline-flex',alignItems:'center',gap:'6px',fontFamily:'inherit'}}><FileText size={14}/>Open script</button>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Admin "Overview": who's on, today's numbers, what needs a decision.
+function AdminOverview({ employees, calls, deals, assignments, timeclock, events, signups, onGo, onViewAs }) {
+  const [now]=useState(()=>Date.now());
+  const t=today();
+  const open=(timeclock||[]).filter(s=>!s.end);
+  const evToday=(events||[]).filter(e=>(e.at||'').split('T')[0]===t);
+  const pendingVerify=calls.filter(c=>(c.status==='completed'||c.status==='interested'||c.status==='recorded')&&(c.submittedTake!=null||c.recordingPath||c.agreementId)&&(!c.verifyStatus||c.verifyStatus==='pending'));
+  const owed=employees.map(e=>({e,amt:getPayments(e.id,deals,assignments).filter(p=>!p.paid).reduce((s,p)=>s+p.amount,0)}));
+  const owedTotal=owed.reduce((s,o)=>s+o.amt,0);
+  const owedPeople=owed.filter(o=>o.amt>0).length;
+  const securedToday=calls.filter(c=>leadDone(c)&&((c.recordedAt||'').split('T')[0]===t)).length;
+  const needs=[
+    [pendingVerify.length,'Discounts to verify','Secured on a call, waiting on your approval','calls'],
+    [(signups||[]).length,'Access requests','New sign ups not on the roster yet','employees'],
+    [owedPeople,'Payouts due',`${fmt$(owedTotal)} across ${owedPeople} ${owedPeople===1?'person':'people'}`,'payments'],
+  ];
+  const rows=employees.map(e=>{
+    const sh=open.find(s=>s.employeeId===e.id);
+    const mins=sh?Math.floor((now-new Date(sh.start).getTime())/60000):0;
+    return {e,on:!!sh,state:sh?`On for ${Math.floor(mins/60)}h ${String(mins%60).padStart(2,'0')}m`:'Off',calls:evToday.filter(v=>v.empId===e.id&&v.kind==='call').length,logs:evToday.filter(v=>v.empId===e.id&&v.kind==='log').length,owed:owed.find(o=>o.e.id===e.id)?.amt||0};
+  }).sort((a,b)=>(b.on-a.on)||(b.calls-a.calls));
+  return (
+    <div style={{display:'flex',flexDirection:'column',gap:'20px'}}>
+      <div className="tp-kpis" style={{marginBottom:0}}>
+        <div className="tp-card tp-kpi"><span style={{fontSize:'13px',color:'#6b7280'}}>Clocked in now</span><b>{open.length} of {employees.length}</b><span style={{fontSize:'13px',color:'#114e9e'}}>team members</span></div>
+        <div className="tp-card tp-kpi"><span style={{fontSize:'13px',color:'#6b7280'}}>Calls today</span><b>{evToday.filter(v=>v.kind==='call').length}</b><span style={{fontSize:'13px',color:'#114e9e'}}>{evToday.filter(v=>v.kind==='log').length} logged</span></div>
+        <div className="tp-card tp-kpi"><span style={{fontSize:'13px',color:'#6b7280'}}>Secured today</span><b>{securedToday}</b><span style={{fontSize:'13px',color:'#114e9e'}}>{pendingVerify.length} waiting to verify</span></div>
+        <div className="tp-card tp-kpi navy"><span style={{fontSize:'13px',color:'#9fc2f5'}}>Payouts due</span><b>{fmt$(owedTotal)}</b><span style={{fontSize:'13px',color:'#dfe6fb'}}>{owedPeople} {owedPeople===1?'person':'people'}</span></div>
+      </div>
+      <div style={{display:'flex',flexWrap:'wrap',gap:'20px',alignItems:'flex-start'}}>
+        <section className="tp-card" style={{flex:'1 1 320px',minWidth:0,padding:'18px 20px'}}>
+          <h2 style={{margin:'0 0 6px',fontSize:'17px',fontWeight:700,color:TP_NAVY}}>Needs you</h2>
+          {needs.map(([n,title,sub,tab])=>(
+            <button key={title} type="button" onClick={()=>onGo(tab)} style={{display:'flex',alignItems:'center',gap:'12px',width:'100%',padding:'12px 2px',border:'none',borderTop:'1px solid #eef1f6',background:'none',cursor:'pointer',fontFamily:'inherit',textAlign:'left'}}>
+              <span style={{width:'34px',height:'34px',borderRadius:'10px',background:n?'#fdecd2':'#e2effb',color:n?'#9a5b00':'#114e9e',fontWeight:700,fontSize:'14px',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}>{n}</span>
+              <span style={{flex:'1 1 auto',display:'flex',flexDirection:'column',gap:'2px'}}><span style={{fontSize:'15px',fontWeight:600,color:'#1a1d24'}}>{title}</span><span style={{fontSize:'13px',color:'#6b7280'}}>{sub}</span></span>
+              <span style={{fontSize:'14px',fontWeight:600,color:TP_BLUE}}>Open</span>
+            </button>
+          ))}
+        </section>
+        <section className="tp-card" style={{flex:'999 1 440px',minWidth:0,padding:'18px 20px',overflowX:'auto'}}>
+          <h2 style={{margin:'0 0 10px',fontSize:'17px',fontWeight:700,color:TP_NAVY}}>Team today</h2>
+          <div style={{minWidth:'460px'}}>
+            <div style={{display:'grid',gridTemplateColumns:'minmax(0,2.2fr) repeat(3,minmax(0,1fr)) 96px',gap:'8px',fontSize:'11.5px',fontWeight:700,letterSpacing:'.06em',textTransform:'uppercase',color:'#6b7280',padding:'0 2px 8px'}}><span>Team member</span><span style={{textAlign:'right'}}>Calls</span><span style={{textAlign:'right'}}>Logged</span><span style={{textAlign:'right'}}>Owed</span><span/></div>
+            {rows.length===0?<div style={{padding:'20px 0',color:'#6b7280',fontSize:'14px'}}>No one on the roster yet.</div>:rows.map(r=>(
+              <div key={r.e.id} style={{display:'grid',gridTemplateColumns:'minmax(0,2.2fr) repeat(3,minmax(0,1fr)) 96px',gap:'8px',alignItems:'center',padding:'10px 2px',borderTop:'1px solid #eef1f6',fontSize:'14.5px'}}>
+                <span style={{display:'flex',alignItems:'center',gap:'9px',minWidth:0}}><span aria-hidden="true" style={{width:'9px',height:'9px',borderRadius:'50%',background:r.on?TP_BLUE:'#c3cbdb',flex:'none'}}/><span style={{fontWeight:600,whiteSpace:'nowrap',flex:'none'}}>{r.e.name}</span><span style={{fontSize:'12.5px',color:'#6b7280',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',minWidth:0}}>{r.state}</span></span>
+                <span style={{textAlign:'right'}}>{r.calls}</span><span style={{textAlign:'right'}}>{r.logs}</span><span style={{textAlign:'right',fontWeight:600,color:TP_NAVY}}>{fmt$(r.owed)}</span>
+                <span style={{textAlign:'right'}}><button type="button" onClick={()=>onViewAs(r.e)} style={{border:'1px solid #c9d1e8',borderRadius:'8px',background:'#fff',color:TP_NAVY,fontWeight:600,fontSize:'12.5px',padding:'6px 10px',cursor:'pointer',fontFamily:'inherit'}}>View as</button></span>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function EmployeePortal({viewAsBanner=null,employees,deals,assignments,calls,orgs,groups=[],timeclock=[],events=[],userEmail,onSignOut,onUpdateCall,onAddRecordingTake,onRequestAccess,onSetMyPhone,onClockToggle,onAddLead,onLogCallOpen,onCallPlaced,onCallLogged}) {
+  const [screen,setScreen]=useState('today');
+  const [showScript,setShowScript]=useState(false);
   const [logId,setLogId]=useState('');
   const [phoneDraft,setPhoneDraft]=useState('');
   const [phoneDismissed,setPhoneDismissed]=useState(false); // session-only, so it nudges again next login
@@ -246,7 +440,6 @@ function EmployeePortal({employees,deals,assignments,calls,orgs,groups=[],timecl
   const myCalls = calls.filter(c=>leadVisibleTo(c,emp.id)&&!archivedGroups.has((c.group||'').trim().toLowerCase()));
   const queueCount = myCalls.filter(c=>{const s=effectiveStatus(c);return s==='follow_up'||s==='to_call'||s==='no_answer';}).length;
   const logCall = myCalls.find(c=>c.id===logId); // derived fresh so recordings update live
-  const TABS=[['home','My Leads',Building2],['crm','CRM',Users],['agreements','Agreements',FileText],['payouts','Payouts',DollarSign]];
 
   // Time clock for this caller
   const myShifts=(timeclock||[]).filter(s=>s.employeeId===emp.id);
@@ -270,30 +463,25 @@ function EmployeePortal({employees,deals,assignments,calls,orgs,groups=[],timecl
     return {logsToday,callsToday,streak,securedToday,clockedHM:todayHM};
   })();
 
+  const pendingPay=getPayments(emp.id,deals,assignments).filter(p=>!p.paid).reduce((s,p)=>s+p.amount,0);
+  const TITLES={today:['Today',`${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})} · ${queueCount} ${queueCount===1?'lead':'leads'} waiting`],home:['Leads','Your full call list'],crm:['CRM','Everyone you have talked to'],agreements:['Agreements','Where every agreement you sent stands'],payouts:['Payouts','What you have earned and what is still coming']};
+  const sections=[{label:null,items:[['today','Today',House],['home','Leads',List,queueCount||null],['crm','CRM',Users],['agreements','Agreements',FileText],['payouts','Payouts',Wallet]]},{label:'Help',items:[['__script','Script',ScrollText],['__site','Tailgate site',ExternalLink]]}];
+  const pick=k=>{ if(k==='__script') setShowScript(true); else if(k==='__site') window.location.href='/'; else setScreen(k); };
+  const signOutAll=async()=>{ if(openShift&&onClockToggle) await onClockToggle(emp.id); onSignOut(); };
   return (
-    <div style={{minHeight:'100vh',background:'#f1f5f9',padding:'20px'}}>
-      <div style={{maxWidth:'1100px',margin:'0 auto'}}>
-        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'18px',gap:'12px',flexWrap:'wrap'}}>
-          <div style={{display:'flex',alignItems:'center',gap:'14px'}}>
-            {onClockToggle&&(openShift?(
-              <div style={{display:'flex',alignItems:'center',gap:'8px'}}>
-                <div style={{display:'flex',alignItems:'center',gap:'7px',background:'#E1F5EE',border:'1px solid #5DCAA5',borderRadius:'100px',padding:'7px 13px'}}>
-                  <span style={{width:'8px',height:'8px',borderRadius:'50%',background:'#1D9E75',animation:'tgpulse 1.2s infinite'}}/>
-                  <span style={{fontFamily:'var(--font-mono)',fontSize:'14px',fontWeight:'700',color:'#0F6E56'}}>{fmtClock(nowTs-new Date(openShift.start).getTime())}</span>
-                </div>
-                <button style={{...BTN(false),padding:'8px 14px',color:'#A32D2D',borderColor:'#F09595',fontWeight:'600'}} onClick={()=>onClockToggle(emp.id)}>Clock Out</button>
-              </div>
-            ):(
-              <button onClick={()=>onClockToggle(emp.id)} style={{padding:'10px 20px',borderRadius:'var(--border-radius-md)',border:'none',cursor:'pointer',fontFamily:'var(--font-sans)',fontSize:'14px',fontWeight:'700',background:'#1D9E75',color:'#fff',display:'inline-flex',alignItems:'center',gap:'7px',boxShadow:'0 1px 3px rgba(29,158,117,0.4)'}}><Clock size={16}/>Clock In</button>
-            ))}
-            <div style={{display:'flex',alignItems:'center',gap:'10px'}}>
-              <div style={{width:'40px',height:'40px',borderRadius:'50%',background:'#E1F5EE',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'14px',fontWeight:'600',color:'#0F6E56'}}>{initials(emp.name)}</div>
-              <div><div style={{fontWeight:'500',fontSize:'16px'}}>{emp.name}</div><div style={{fontSize:'12px',color:'#64748b'}}>{onClockToggle?`Today: ${todayHM}${openShift?' · clocked in':''}`:'Merchant caller portal'}</div></div>
-            </div>
-          </div>
-          <button style={BTN(false)} onClick={async()=>{ if(openShift&&onClockToggle) await onClockToggle(emp.id); onSignOut(); }}><LogOut size={13}/>{openShift?'Clock out & sign out':'Sign out'}</button>
+    <PortalShell label={viewAsBanner?'Portal · Viewing as':'Portal'} sections={sections} active={screen} onSelect={pick} user={{name:emp.name,role:'Merchant caller'}}
+      title={screen==='today'?`Hi, ${(emp.name||'').split(' ')[0]}`:TITLES[screen][0]} sub={TITLES[screen][1]} onSignOut={signOutAll} signOutLabel={openShift?'Clock out and sign out':'Sign out'}
+      banner={viewAsBanner}
+      topRight={onClockToggle&&(openShift?(
+        <div style={{display:'flex',alignItems:'center',gap:'10px',background:'#fff',border:'1px solid #e3e7ef',borderRadius:'999px',padding:'5px 5px 5px 14px'}}>
+          <span aria-hidden="true" style={{width:'9px',height:'9px',borderRadius:'50%',background:TP_BLUE,animation:'tgpulse 1.2s infinite'}}/>
+          <span style={{fontSize:'13px',color:'#6b7280'}}>Clocked in</span>
+          <span style={{fontSize:'16px',fontWeight:700,fontVariantNumeric:'tabular-nums',color:TP_NAVY}}>{fmtClock(nowTs-new Date(openShift.start).getTime())}</span>
+          <button type="button" onClick={()=>onClockToggle(emp.id)} style={{border:'none',borderRadius:'999px',background:TP_NAVY,color:'#fff',fontWeight:600,fontSize:'13.5px',padding:'9px 16px',cursor:'pointer',fontFamily:'inherit'}}>Clock out</button>
         </div>
-
+      ):(
+        <button type="button" onClick={()=>onClockToggle(emp.id)} style={{border:'none',borderRadius:'999px',background:TP_BLUE,color:'#fff',fontWeight:700,fontSize:'14px',padding:'11px 20px',cursor:'pointer',display:'inline-flex',alignItems:'center',gap:'7px',fontFamily:'inherit'}}><Clock size={15}/>Clock in</button>
+      ))}>
         {emp&&!emp.phone&&!phoneDismissed&&onSetMyPhone&&(
           <div style={{...CARD,padding:'14px 16px',marginBottom:'16px',border:'1px solid #85B7EB',background:'#E6F1FB'}}>
             <div style={{display:'flex',alignItems:'center',gap:'8px',marginBottom:'8px'}}><Phone size={16} style={{color:'#185FA5'}}/><span style={{fontSize:'14px',fontWeight:'600',color:'#185FA5'}}>Add your cell for follow-up reminders</span></div>
@@ -306,22 +494,16 @@ function EmployeePortal({employees,deals,assignments,calls,orgs,groups=[],timecl
           </div>
         )}
 
-        <div style={{display:'flex',background:'var(--color-background-secondary)',borderRadius:'var(--border-radius-md)',padding:'3px',border:'0.5px solid var(--color-border-tertiary)',gap:'2px',marginBottom:'18px',width:'fit-content'}}>
-          {TABS.map(([key,label,Icon])=>(
-            <button key={key} onClick={()=>setScreen(key)} style={{display:'inline-flex',alignItems:'center',gap:'5px',padding:'7px 15px',borderRadius:'var(--border-radius-md)',border:'none',cursor:'pointer',fontSize:'13px',fontFamily:'var(--font-sans)',fontWeight:'500',background:screen===key?'#fff':'transparent',color:screen===key?'#0f172a':'#64748b',boxShadow:screen===key?'0 1px 3px rgba(0,0,0,0.1)':'none'}}>
-              <Icon size={13}/>{label}{key==='home'&&queueCount>0?` (${queueCount})`:''}
-            </button>
-          ))}
-        </div>
 
+        {screen==='today'&&<CallerToday myCalls={myCalls} stats={myStats} pending={pendingPay} onOpenLog={openLog} onAllLeads={()=>setScreen('home')} onScript={()=>setShowScript(true)}/>}
         {screen==='home'&&<CallerHome myCalls={myCalls} onOpenLog={openLog} groupDefs={groups} canAddLead={!!emp.canAddLeads} onAddLead={onAddLead?(rec=>onAddLead(emp.id,rec)):null} stats={myStats} verbalOnly={!!emp.noForms}/>}
         {screen==='crm'&&<CallerCRM myCalls={myCalls} onOpenLog={openLog} onWorkQueue={()=>setScreen('home')}/>}
         {screen==='agreements'&&<CallerAgreements/>}
         {screen==='payouts'&&<CallerPayouts emp={emp} deals={deals} assignments={assignments}/>}
-      </div>
       {logCall&&<LogCallModal call={logCall} callerName={emp.name} callerEmail={emp.email} myCallerId={emp.id} orgs={orgs} verbalOnly={!!emp.noForms} onUpdateCall={onUpdateCall} onAddRecordingTake={onAddRecordingTake}
         onCalled={id=>onCallPlaced&&onCallPlaced(emp.id,id)} onLogged={(id,outcome,dialed)=>onCallLogged&&onCallLogged(emp.id,id,outcome,dialed)} onClose={()=>setLogId('')}/>}
-    </div>
+      {showScript&&<ScriptModal onClose={()=>setShowScript(false)}/>}
+    </PortalShell>
   );
 }
 
@@ -3575,7 +3757,8 @@ export default function TailgatePortal() {
 
   const [session,setSession]=useState(null);
   const [authLoading,setAuthLoading]=useState(true);
-  const [tab,setTab]=useState('employees');
+  const [tab,setTab]=useState('overview');
+  const [viewAs,setViewAs]=useState(null); // admin previewing the caller portal as one employee
   const [paySub,setPaySub]=useState('queue');
   const [employees,setEmployees]=useState([]);
   const [deals,setDeals]=useState([]);
@@ -3604,15 +3787,20 @@ export default function TailgatePortal() {
     return ()=>subscription.unsubscribe();
   },[]);
 
-  // Data load
+  // The portal lives at /portal. The public pages stay public even when someone is signed in.
+  const inPortal=path==='/portal'||(!!session&&path==='/login');
+  // Signed in and on /login: go straight to the portal.
+  useEffect(()=>{ if(session&&path==='/login') window.history.replaceState({},'','/portal'); },[session,path]);
+
+  // Data load (only inside the portal)
   useEffect(()=>{
-    if(!session) return;
+    if(!session||!inPortal) return;
     Promise.all([loadS('po_emp'),loadS('po_deals'),loadS('po_asgn'),loadS('po_calls'),loadS('po_signups'),loadS('po_orgs'),loadS('po_groups'),loadS('po_timeclock'),loadS('po_events')]).then(([e,d,a,c,s,o,g,tc,ev])=>{
       const rawCalls=Array.isArray(c)?c:[]; const migratedCalls=migrateCalls(rawCalls);
       if(migratedCalls!==rawCalls) saveS('po_calls',migratedCalls); // persist the backfill once
       setEmployees(Array.isArray(e)?e:[]); setDeals(Array.isArray(d)?d:[]); setAssignments(Array.isArray(a)?a:[]); setCalls(migratedCalls); setSignups(Array.isArray(s)?s:[]); setOrgs(Array.isArray(o)?o:[]); setGroups(Array.isArray(g)?g:[]); setTimeclock(Array.isArray(tc)?tc:[]); setEvents(Array.isArray(ev)?ev:[]); setLoading(false);
     });
-  },[session]);
+  },[session,inPortal]);
 
   const setE=v=>{setEmployees(v);saveS('po_emp',v);};
   const setD=v=>{setDeals(v);saveS('po_deals',v);};
@@ -3622,13 +3810,13 @@ export default function TailgatePortal() {
   // Keep every open browser in sync — pull the shared lead list every 12s so when one
   // caller claims a lead (any outcome), it drops off everyone else's page shortly after.
   useEffect(()=>{
-    if(!session) return;
+    if(!session||!inPortal) return;
     const iv=setInterval(async()=>{
       const c=await loadS('po_calls');
       if(Array.isArray(c)) setCalls(prev=>JSON.stringify(prev)===JSON.stringify(c)?prev:c);
     },12000);
     return ()=>clearInterval(iv);
-  },[session]);
+  },[session,inPortal]);
 
   // Per-lead write that MERGES against the freshest server copy before saving, so two
   // callers editing different leads in the same shared blob never overwrite each other.
@@ -3807,40 +3995,62 @@ export default function TailgatePortal() {
   if(path==='/shop') return <Shop onHome={()=>go('/')}/>;
   if(path==='/about') return <About onHome={()=>go('/')}/>;
 
+  if(recovery&&!authLoading) return <ResetPasswordPage onDone={()=>{setRecovery(false);go('/portal');}} onCancel={()=>{setRecovery(false);signOut();}}/>;
+  // Public homepage for everyone, signed in or not.
+  if(path!=='/login'&&path!=='/portal') return <Home signedIn={!!session} onGetStarted={()=>go(session?'/portal':'/login')} onNavigate={go}/>;
   if(authLoading) return <div style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100vh',color:'#64748b',fontSize:'14px'}}>Loading…</div>;
-  if(recovery) return <ResetPasswordPage onDone={()=>setRecovery(false)} onCancel={()=>{setRecovery(false);signOut();}}/>;
-  if(!session) return path==='/login' ? <Login onHome={()=>go('/')}/> : <Home onGetStarted={()=>go('/login')} onNavigate={go}/>;
+  if(!session) return <Login onHome={()=>go('/')}/>;
   if(loading) return <div style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100vh',color:'#64748b',fontSize:'14px'}}>Loading…</div>;
   if(!isAdmin) return <EmployeePortal employees={employees} deals={deals} assignments={assignments} calls={calls} orgs={orgs} groups={groups} timeclock={timeclock} userEmail={userEmail} onSignOut={signOut} onUpdateCall={updateCall} onAddRecordingTake={addRecordingTake} onRequestAccess={requestAccess} onSetMyPhone={setEmployeePhone} onClockToggle={clockToggle} onAddLead={addCallerLead}
     events={events} onLogCallOpen={onLogCallOpen} onCallPlaced={onCallPlaced} onCallLogged={onCallLogged}/>;
 
-  const TABS=[['employees','Employees',Users],['orgs','Organizations',Building2],['reps','Merchant Reps',DollarSign],['calls','Calls',Phone],['groups','Groups',Users],['discounts','Discounts',MapPin],['analytics','Analytics',Clock],['payments','Payments',DollarSign]];
-  const ADD_LABEL={employees:'Employee',orgs:'Organization',calls:'Add lead',reps:'Period'};
+  const ADD_LABEL={employees:'Add employee',orgs:'Add organization',calls:'Add lead',reps:'Add period'};
+  const pendingVerifyCount=calls.filter(c=>(c.status==='completed'||c.status==='interested'||c.status==='recorded')&&(c.submittedTake!=null||c.recordingPath||c.agreementId)&&(!c.verifyStatus||c.verifyStatus==='pending')).length;
+  const ADMIN_SECTIONS=[
+    {label:null,items:[['overview','Overview',LayoutDashboard]]},
+    {label:'Team',items:[['employees','Employees',Users,signups.length||null],['reps','Merchant reps',DollarSign]]},
+    {label:'Pipeline',items:[['calls','Calls',Phone,pendingVerifyCount||null],['groups','Groups',Building2],['discounts','Discounts',MapPin],['orgs','Organizations',Building2]]},
+    {label:'Money',items:[['payments','Payouts',Wallet]]},
+    {label:'Insights',items:[['analytics','Analytics',ChartColumn]]},
+    {label:'Tools',items:[['viewas','Caller view',Eye],['__site','Tailgate site',ExternalLink]]},
+  ];
+  const ADMIN_TITLES={overview:['Overview',new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})],employees:['Employees','Your roster and access requests'],reps:['Merchant reps','Pay periods and merchant discounts'],calls:['Calls','Every lead, who has it and where it stands'],groups:['Groups','Organizations your callers work for'],discounts:['Discounts','Every confirmed merchant discount'],orgs:['Organizations','Fundraising organizations'],payments:['Payouts','Who is owed and pay sheets'],analytics:['Analytics','Activity, hours and results'],viewas:['Caller view','See the portal exactly as a caller sees it']};
+
+  if(viewAs){
+    const banner=(
+      <div style={{display:'flex',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:'10px',background:'#fdecd2',border:'1px solid #f5c37a',borderRadius:'12px',padding:'10px 14px',marginBottom:'16px',fontSize:'14px',color:'#7a4600'}}>
+        <span><b>Viewing as {viewAs.name}.</b> Anything you do here (clock in, log a call) is saved as them.</span>
+        <button type="button" onClick={()=>setViewAs(null)} style={{...BTN(true),background:'#101f6b',color:'#fff',borderColor:'#101f6b'}}>Back to admin</button>
+      </div>
+    );
+    return <EmployeePortal key={viewAs.id} viewAsBanner={banner} employees={employees} deals={deals} assignments={assignments} calls={calls} orgs={orgs} groups={groups} timeclock={timeclock} userEmail={viewAs.email} onSignOut={()=>setViewAs(null)} onUpdateCall={updateCall} onAddRecordingTake={addRecordingTake} onSetMyPhone={setEmployeePhone} onClockToggle={clockToggle} onAddLead={addCallerLead}
+      events={events} onLogCallOpen={onLogCallOpen} onCallPlaced={onCallPlaced} onCallLogged={onCallLogged}/>;
+  }
+  const pickAdmin=k=>{ if(k==='__site') window.location.href='/'; else setTab(k); };
 
   return (
-    <div style={{padding:'20px',maxWidth:'1100px',margin:'0 auto',fontFamily:'var(--font-sans)'}}>
-      <h2 className="sr-only">Tailgate Portal</h2>
-      {/* Brand + actions on top, tabs on their own full-width row so they never squash */}
-      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:'12px',marginBottom:'12px'}}>
-        <span style={{fontSize:'17px',fontWeight:'600'}}>Tailgate Portal</span>
-        <div style={{display:'flex',gap:'8px',alignItems:'center'}}>
-          {ADD_LABEL[tab]&&(
-            <button style={BTN(true)} onClick={()=>setModal({type:tab==='employees'?'addEmp':tab==='orgs'?'addOrg':tab==='calls'?'addCall':'addPeriod'})}>
-              <Plus size={14}/>{ADD_LABEL[tab]}
-            </button>
-          )}
-          <button style={{...BTN(false),padding:'7px 10px'}} onClick={exportAll} title="Export a backup"><Download size={14}/></button>
-          <button style={{...BTN(false),padding:'7px 10px'}} onClick={signOut} title="Sign out"><LogOut size={14}/></button>
-        </div>
-      </div>
-      <div style={{display:'flex',flexWrap:'wrap',background:'var(--color-background-secondary)',borderRadius:'var(--border-radius-md)',padding:'3px',border:'0.5px solid var(--color-border-tertiary)',gap:'2px',marginBottom:'20px'}}>
-        {TABS.map(([key,label,Icon])=>(
-          <button key={key} onClick={()=>setTab(key)} style={{display:'inline-flex',alignItems:'center',gap:'5px',padding:'7px 14px',borderRadius:'var(--border-radius-md)',border:'none',cursor:'pointer',fontSize:'13px',fontFamily:'var(--font-sans)',fontWeight:'500',background:tab===key?'var(--color-background-primary)':'transparent',color:tab===key?'var(--color-text-primary)':'var(--color-text-secondary)',boxShadow:tab===key?'0 0.5px 2px rgba(0,0,0,0.1)':'none',whiteSpace:'nowrap'}}>
-            <Icon size={13}/>{label}
+    <PortalShell label="Portal · Admin" sections={ADMIN_SECTIONS} active={tab} onSelect={pickAdmin} user={{name:'Sean Huffman',role:'Admin'}}
+      title={(ADMIN_TITLES[tab]||[tab])[0]} sub={(ADMIN_TITLES[tab]||[])[1]} onSignOut={signOut}
+      topRight={<>
+        {ADD_LABEL[tab]&&(
+          <button style={{...BTN(true),background:'#101f6b',color:'#fff',borderColor:'#101f6b',padding:'9px 14px'}} onClick={()=>setModal({type:tab==='employees'?'addEmp':tab==='orgs'?'addOrg':tab==='calls'?'addCall':'addPeriod'})}>
+            <Plus size={14}/>{ADD_LABEL[tab]}
           </button>
-        ))}
-      </div>
-
+        )}
+        <button style={{...BTN(false),padding:'9px 12px'}} onClick={exportAll} title="Export a backup"><Download size={14}/>Backup</button>
+      </>}>
+      {tab==='overview'&&<AdminOverview employees={employees} calls={calls} deals={deals} assignments={assignments} timeclock={timeclock} events={events} signups={signups} onGo={setTab} onViewAs={e=>setViewAs(e)}/>}
+      {tab==='viewas'&&(
+        <div className="tp-card" style={{padding:'8px 20px'}}>
+          {employees.length===0?<div style={{padding:'20px 0',color:'#6b7280'}}>No one on the roster yet.</div>:employees.map(e=>(
+            <div key={e.id} style={{display:'flex',alignItems:'center',gap:'12px',padding:'12px 0',borderTop:'1px solid #eef1f6'}}>
+              <span className="tp-av" style={{background:'#e2effb',color:'#101f6b'}}>{initials(e.name||'?')}</span>
+              <span style={{flex:'1 1 auto',display:'flex',flexDirection:'column'}}><span style={{fontWeight:600}}>{e.name}</span><span style={{fontSize:'13px',color:'#6b7280'}}>{e.email||'No email'}</span></span>
+              <button type="button" disabled={!e.email} onClick={()=>setViewAs(e)} style={{...BTN(false),opacity:e.email?1:0.5}}><Eye size={14}/>View as</button>
+            </div>
+          ))}
+        </div>
+      )}
       {tab==='employees'&&<EmployeesView employees={employees} deals={deals} assignments={assignments} signups={signups} onAdd={()=>setModal({type:'addEmp'})} onAddRequest={email=>setModal({type:'addEmp',data:{email}})} onDismissRequest={dismissSignup} onDelete={deleteEmployee} onSetPhone={setEmployeePhone} onUpdateEmployee={updateEmployee}/>}
       {tab==='orgs'&&<OrgsView orgs={orgs} onAdd={()=>setModal({type:'addOrg'})} onDelete={deleteOrg}/>}
       {tab==='reps'&&<MerchantRepsView employees={employees} assignments={assignments} onAddPeriod={()=>setModal({type:'addPeriod'})} onImportCSV={()=>setModal({type:'importCSV'})} onTogglePaid={togglePeriodPaid} onDeletePeriod={deletePeriod} onPayStub={(emp,p)=>setModal({type:'payStub',data:{emp,p}})}/>}
@@ -3871,6 +4081,6 @@ export default function TailgatePortal() {
       {modal?.type==='editGroup'&&<GroupEditModal employees={employees} group={modal.data} onSave={updateGroup} onClose={()=>setModal(null)}/>}
       {modal?.type==='groupMeta'&&<GroupMetaModal group={modal.data} onSave={saveGroupMeta} onClose={()=>setModal(null)}/>}
       {modal?.type==='editLead'&&<EditLeadModal employees={employees} groupNames={[...new Set([...groups.map(g=>g.name),...calls.map(c=>c.group)].map(s=>(s||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b))} call={modal.data} onSave={saveLeadEdit} onDelete={id=>{deleteCall(id);setModal(null);}} onClose={()=>setModal(null)}/>}
-    </div>
+    </PortalShell>
   );
 }

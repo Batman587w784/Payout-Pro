@@ -72,7 +72,7 @@ async function saveLead(row) {
   return error;
 }
 
-export default function Home({ onGetStarted, onNavigate }) {
+export default function Home({ onGetStarted, onNavigate, signedIn = false }) {
   useFullWidthRoot();
   usePublicStyles('Tailgate Official');
   const [a, goA] = useRotator(ANNOUNCEMENTS.length, 4500);
@@ -87,7 +87,7 @@ export default function Home({ onGetStarted, onNavigate }) {
     if (target === 'login') { e.preventDefault(); onGetStarted(); }
     else if (onNavigate && /^\/[a-z]/.test(target)) { e.preventDefault(); onNavigate(target); }
   };
-  const href = (target) => (target === 'login' ? '/login' : target);
+  const href = (target) => (target === 'login' ? (signedIn ? '/portal' : '/login') : target);
   const ext = (target) => (/^https?:/.test(target) ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 
   const scrollRow = (dx) => { const el = document.getElementById('tg-row'); if (el) el.scrollBy({ left: dx, behavior: 'smooth' }); };
@@ -141,7 +141,7 @@ export default function Home({ onGetStarted, onNavigate }) {
           </div>
           <a href="/" aria-label="Tailgate Official home" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}><img src="/brand/tailgate-wordmark-navy.png" alt="Tailgate" style={{ height: 46, width: 'auto', display: 'block' }} /></a>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }}>
-            <a className="tg-navy tg-d" href="/login" onClick={act('login')} style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.08em', padding: '13px 24px', background: NAVY, borderRadius: 999, color: '#ffffff', marginRight: 8, textDecoration: 'none' }}>Get Started</a>
+            <a className="tg-navy tg-d" href="/login" onClick={act('login')} style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.08em', padding: '13px 24px', background: NAVY, borderRadius: 999, color: '#ffffff', marginRight: 8, textDecoration: 'none' }}>{signedIn ? 'Open Portal' : 'Get Started'}</a>
             <a className="tg-icon" href="/login" onClick={act('login')} aria-label="Account" style={{ width: 44, height: 44, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#ffffff' }}><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={NAVY} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="10" r="3.2" /><path d="M5.8 19a7 7 0 0 1 12.4 0" /></svg></a>
             <a className="tg-icon" href="/shop" onClick={act('/shop')} aria-label="Shop" style={{ width: 44, height: 44, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#ffffff' }}><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={NAVY} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8h12l1 13H5z" /><path d="M9 8a3 3 0 0 1 6 0" /></svg></a>
           </div>
